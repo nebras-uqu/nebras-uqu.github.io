@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache">
+<script>
+/* تحديث تلقائي: لو فيه نسخة أحدث من الموقع، الجهاز يحمّلها بدل النسخة المحفوظة عنده */
+(function(){var V='2';try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V)return;var k='nb-up-'+t;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.replace(location.pathname+'?v='+t+location.hash);}).catch(function(){})}catch(e){}})();
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نادي نبراس | جامعة أم القرى</title>
+<meta name="claude:search" content="منصة نادي طلابي جامعي للتوعية بأضرار التدخين والمخدرات، بالعربية ومن اليمين لليسار. فيها برنامج فعاليات الفصل، صفحة طلب مساعدة بأرقام الاستشارة والبلاغات، اللجان والقادة، والتسجيل والعضوية. تصميم بترولي وذهبي بشعار النادي، أشبه بموقع نادي طلابي أو بوابة أعضاء.">
+<meta name="description" content="منصة نادي نبراس بجامعة أم القرى للتوعية بأضرار التدخين والمخدرات: الفعاليات، البرامج، اللجان، وطلب المساعدة بسرية">
+<link rel="icon" type="image/png" href="assets/img/emblem.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png?v=2">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="نادي نبراس">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#00676E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+
+<nav class="nav"><div class="nav-in">
+  <a class="brand" href="#home"><img src="assets/img/symbol-white.png" alt="شعار نادي نبراس"><span class="brand-t"><b>نادي نبراس</b><small>جامعة أم القرى</small></span></a>
+  <div class="links" id="links">
+    <a href="#home" data-p="home">الرئيسية</a>
+    <a href="#about" data-p="about">من نحن</a>
+    <a href="#leaders" data-p="leaders">القادة</a>
+    <a href="#committees" data-p="committees">اللجان</a>
+    <a href="#plan" data-p="plan">برنامج النادي</a>
+    <a href="#events" data-p="events">الفعاليات</a>
+    <a href="#help" data-p="help" class="help-l">اطلب المساعدة</a>
+    <a href="#chat" data-p="chat" id="navChat" hidden>الشات</a>
+    <a href="#points" data-p="points" id="navPoints" hidden>النقاط 🏆</a>
+    <a href="#admin" data-p="admin" id="navAdmin" hidden>الإدارة <span class="nbadge" id="navPend" hidden></span></a>
+    <a href="#join" data-p="join" id="navJoin" class="cta">دخول / تسجيل</a>
+    <a href="#profile" data-p="profile" id="navMe" hidden><span class="dot"></span><span id="navName">حسابي</span></a>
+  </div>
+</div></nav>
+
+<main>
+<!-- ============ الرئيسية ============ -->
+<section class="page" data-page="home">
+  <div class="pend-bar" id="pendBar" hidden></div>
+  <div class="hero">
+    <div class="hero-in">
+      <div class="hero-id">
+        <picture><source srcset="assets/img/logo-white.png" media="(prefers-color-scheme: dark)"><img class="hero-logo" src="assets/img/logo-color.png" alt="جامعة أم القرى — نادي نبراس"></picture>
+        <h1 class="hero-w" id="welcome">أهلًا وسهلًا بكم في منصة نادي نبراس</h1>
+        <p class="hero-p">نادي طلابي توعوي بجامعة أم القرى، نبني حصانة فكرية وصحية ضد التدخين والمخدرات.</p>
+        <a class="hero-h" href="https://x.com/NebrasClub_UQU" target="_blank" rel="noopener">@NebrasClub_UQU</a>
+        <p class="hero-s">نبراس.. وعيٌ يحمي وأثرٌ يبقى <span aria-hidden="true">✦</span></p>
+        <div class="hero-cta" id="heroCta">
+          <a class="btn gold" href="#join">انضم للنادي</a>
+          <a class="btn ghost" href="#plan">برنامج النادي</a>
+        </div>
+      </div>
+      <div class="tw-card">
+        <h2>آخر تغريدات النادي</h2>
+        <div class="tw-wrap">
+          <div class="tw-track" id="twTrack" tabindex="0" aria-label="تغريدات النادي"></div>
+          <div class="tw-ctl" id="twCtl"><button type="button" id="twNext" aria-label="التالي">‹</button><div class="dots" id="twDots"></div><button type="button" id="twPrev" aria-label="السابق">›</button></div>
+        </div>
+        <details class="add" id="twAdd" hidden>
+          <summary>إضافة تغريدة</summary>
+          <form id="twForm">
+            <label>رابط التغريدة<input name="url" class="ltr" type="url" required placeholder="https://x.com/NebrasClub_UQU/status/..."></label>
+            <label>نص احتياطي <small>اختياري، يظهر إذا ما تحمّلت التغريدة</small><textarea name="text" maxlength="280"></textarea></label>
+            <p class="note">الصق رابط التغريدة من زر المشاركة في X ← نسخ الرابط. التغريدة تظهر كاملة بصورتها، والأحدث يظهر أول.</p>
+            <button class="btn">نشر</button>
+          </form>
+        </details>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="help-strip section">
+      <div><b>تحتاج استشارة أو تعرف أحد يحتاج مساعدة؟</b><span>خدمات سرية ومجانية، ونقدر نوصلك للجهة الصحيحة.</span></div>
+      <a class="btn gold" href="#help">اطلب المساعدة</a>
+    </div>
+    <h2 class="sec-t">القادم في برنامج النادي</h2>
+    <div class="up-grid" id="upHome"></div>
+    <p style="text-align:center;margin:14px 0 0"><a class="btn ghost" href="#plan">البرنامج كامل</a></p>
+    <div class="stats section" id="statsRow"></div>
+    <h2 class="sec-t">لجان النادي</h2>
+    <div class="ccards" id="comStats"></div>
+    <div class="card pad section">
+        <h2>إعلانات النادي</h2>
+        <ul class="ann" id="annHome"></ul>
+        <details class="add" id="annAdd" hidden>
+          <summary>إعلان جديد</summary>
+          <form id="annForm">
+            <label>نص الإعلان<textarea name="text" required maxlength="600"></textarea></label>
+            <button class="btn">نشر الإعلان</button>
+          </form>
+        </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ من نحن ============ -->
+<section class="page" data-page="about" hidden>
+  <div class="narrow head">
+    <h1>من نحن</h1>
+    <p>نادي «نبراس» نادٍ طلابي توعوي يندرج تحت مظلة عمادة شؤون الطلاب بجامعة أم القرى. يأخذ على عاتقه بناء حصانة فكرية وصحية لدى المجتمع الجامعي ضد الآفات المدمرة، وعلى رأسها التدخين والمخدرات.</p>
+  </div>
+  <div class="narrow story">
+    <div class="mv">
+      <article class="card mv-c"><span class="mv-i" aria-hidden="true">🎯</span><h2>رسالتنا</h2><p>نشر وعي علمي دقيق يحمي الطالب قبل التجربة الأولى، ويسانده إن احتاج، بأسلوب قريب من الشباب ولغتهم.</p></article>
+      <article class="card mv-c"><span class="mv-i" aria-hidden="true">🔭</span><h2>رؤيتنا</h2><p>أن يكون النادي منصة توعوية رائدة تعزز وعي طلبة الجامعة بمخاطر التدخين والمخدرات.</p></article>
+    </div>
+    <div class="rope rp"></div>
+    <article class="card"><div class="body"><h2><span class="n">1</span>أهداف النادي</h2><ul class="goals" id="goalsList"></ul></div></article>
+    <div class="rope rp"></div>
+    <article class="card"><div class="body"><h2><span class="n">2</span>قيمنا</h2><ul class="grid" id="valuesList"></ul></div></article>
+  </div>
+  <div class="rope rp"></div>
+  <div class="wrap">
+    <h2 style="justify-content:center">شركاؤنا في الوعي</h2>
+    <p class="muted" style="text-align:center;margin:0 auto 22px;max-width:60ch">جهات نتعاون معها في الزيارات والبرامج والحملات خلال العام.</p>
+    <div class="lg" id="logoGrid"></div>
+  </div>
+</section>
+
+<!-- ============ برنامج النادي ============ -->
+<section class="page" data-page="plan" hidden>
+  <div class="wrap">
+    <div class="head"><h1>برنامج النادي 1448هـ</h1><p>كل فعاليات نبراس في الخطة السنوية: المنجز منها والقادم، مرتبة بالتاريخ.</p></div>
+    <div class="tabs ptabs" role="tablist" id="planTabs"></div>
+    <div class="pfil"><input id="planQ" placeholder="ابحث باسم الفعالية…" aria-label="بحث في البرنامج"><label class="chk"><input type="checkbox" id="planUp"> القادم فقط</label></div>
+    <div id="planBox"></div>
+  </div>
+</section>
+
+<!-- ============ اطلب المساعدة ============ -->
+<section class="page" data-page="help" hidden>
+  <div class="narrow">
+    <div class="head"><h1>اطلب المساعدة</h1><p>طلب المساعدة شجاعة، مو ضعف. هذي جهات رسمية تتعامل بسرية، اختر اللي يناسب موقفك.</p></div>
+    <div class="hl">
+      <a class="card hl-c" href="tel:1955"><span class="hl-n">1955</span><b>استشارات الإدمان</b><p>مركز استشارات الإدمان ضمن المشروع الوطني للوقاية من المخدرات. للأسر والأفراد، ويقدّم الاستشارة بسرية.</p><span class="hl-a">اتصال</span></a>
+      <a class="card hl-c" href="tel:995"><span class="hl-n">995</span><b>الإبلاغ عن مروّج</b><p>رقم بلاغات المديرية العامة لمكافحة المخدرات. البلاغات تُعالج بسرية تامة دون مسؤولية على المبلّغ.</p><span class="hl-a">اتصال</span></a>
+      <a class="card hl-c" href="tel:911"><span class="hl-n">911</span><b>الطوارئ في منطقة مكة</b><p>لأي حالة طارئة أو اشتباه بجرعة زائدة: اتصل فورًا وابقَ مع الشخص حتى يصل الإسعاف.</p><span class="hl-a">اتصال</span></a>
+      <div class="card hl-c"><span class="hl-n">🎓</span><b>مركز التوجيه والإرشاد بالجامعة</b><p>للدعم النفسي والإرشاد الطلابي داخل الجامعة، تقدر تزورهم أو تتواصل معهم عبر عمادة شؤون الطلاب.</p></div>
+    </div>
+    <div class="card pad section">
+      <h2>علامات تستاهل تنتبه لها</h2>
+      <ul class="goals">
+        <li>تغيّر مفاجئ في المزاج والنوم، أو انعزال عن الأهل والأصدقاء.</li>
+        <li>تراجع واضح في الدراسة والغياب المتكرر.</li>
+        <li>طلب فلوس باستمرار بدون سبب واضح، أو أصدقاء جدد يتكتّم عليهم.</li>
+        <li>الاعتماد على «حبوب تركيز» أو منبهات وقت الاختبارات.</li>
+      </ul>
+      <p class="note">وجود علامة وحدة ما يعني إدمان، لكنها سبب كافي تسأل بلطف وتفتح الحوار.</p>
+    </div>
+    <div class="card pad section">
+      <h2>كيف تساعد صديقك؟</h2>
+      <ol class="steps">
+        <li><b>اختر الوقت المناسب</b>كلّمه على انفراد وهو هادي، بعيد عن اللوم والتهديد.</li>
+        <li><b>اسمع أكثر مما تتكلم</b>قل له إنك قلقان عليه لأنك تهتم فيه، مو لأنك تحكم عليه.</li>
+        <li><b>وجّهه للمختص</b>شاركه رقم 1955 أو مركز التوجيه والإرشاد، وعرض عليه تروح معه.</li>
+        <li><b>لا تتستّر على خطر</b>إذا فيه خطر على حياته أو حياة غيره، اتصل بالطوارئ مباشرة.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ القادة ============ -->
+<section class="page" data-page="leaders" hidden>
+  <div class="wrap">
+    <div class="head"><h1>هيكلة النادي</h1><p>المستشار والمشرفة، رئاسة النادي، ورؤساء اللجان ونوابهم.</p></div>
+    <div id="leadersBox"></div>
+  </div>
+</section>
+
+<!-- ============ اللجان ============ -->
+<section class="page" data-page="committees" hidden>
+  <div class="wrap">
+    <div class="head"><h1>لجان النادي</h1><p>ترتيب اللجان بالنقاط. اضغط على أي لجنة تشوف أعضاءها وإعلاناتها.</p></div>
+    <div id="comBox" style="display:grid;gap:18px"></div>
+  </div>
+</section>
+
+<!-- ============ الفعاليات ============ -->
+<section class="page" data-page="events" hidden>
+  <div class="narrow">
+    <div class="head"><h1>فعاليات النادي</h1><p>الفعاليات المعتمدة هذا الأسبوع وما بعده، سجّل حضورك أو تطوّع فيها.</p></div>
+    <details class="add card pad" id="evAdd" hidden style="margin-bottom:20px">
+      <summary>إضافة فعالية</summary>
+      <form id="evForm">
+        <label>عنوان الفعالية<input name="title" required maxlength="80"></label>
+        <div class="row2">
+          <label>التاريخ<input name="date" type="date" required></label>
+          <label>الوقت <small>اختياري</small><input name="time" maxlength="30" placeholder="7 مساءً"></label>
+        </div>
+        <div class="row2">
+          <label>المكان <small>اختياري</small><input name="place" maxlength="60"></label>
+          <label>الفئة<select name="audience"><option value="all">للجميع</option><option value="m">للطلاب</option><option value="f">للطالبات</option></select></label>
+        </div>
+        <label>اللجنة المنظِّمة <small>اختياري</small><select name="committee" id="evCom"></select></label>
+        <label>تفاصيل <small>اختياري</small><textarea name="desc" maxlength="500"></textarea></label>
+        <label class="chk"><input type="checkbox" name="needVol"> الفعالية تحتاج متطوعين</label>
+        <label id="volWrap" hidden>عدد المتطوعين المطلوب<input name="volNeeded" type="number" min="1" max="500" class="ltr" placeholder="مثال: 10"></label>
+        <fieldset class="roles-f"><legend>دور كل لجنة في الفعالية <small>اختياري</small></legend><div id="evRoles" class="row2"></div></fieldset>
+        <button class="btn">إضافة</button>
+      </form>
+    </details>
+    <div id="evBox"></div>
+  </div>
+</section>
+
+<!-- نافذة تفاصيل اللجنة -->
+<div class="modal" id="comModal" hidden role="dialog" aria-modal="true" aria-labelledby="comModalT">
+  <div class="modal-in card com">
+    <button type="button" class="modal-x" id="comModalX" aria-label="إغلاق">×</button>
+    <div id="comModalBody"></div>
+  </div>
+</div>
+
+<!-- نافذة تفاصيل الفعالية -->
+<div class="modal" id="evModal" hidden role="dialog" aria-modal="true" aria-labelledby="evModalT">
+  <div class="modal-in card ev-modal">
+    <button type="button" class="modal-x" id="evModalX" aria-label="إغلاق">×</button>
+    <div id="evModalBody"></div>
+  </div>
+</div>
+
+<!-- نافذة نهاية التسجيل -->
+<div class="modal" id="doneModal" hidden role="dialog" aria-modal="true" aria-labelledby="doneT">
+  <div class="modal-in card done-in">
+    <div class="done-i" id="doneI">✨</div>
+    <h2 id="doneT"></h2>
+    <p id="doneP"></p>
+    <button type="button" class="btn gold" id="doneGo">ابدأ</button>
+  </div>
+</div>
+
+<!-- ============ الدخول والتسجيل ============ -->
+<section class="page" data-page="join" hidden>
+  <div class="narrow" style="max-width:620px">
+    <div class="head"><h1>انضم لنادي نبراس</h1><p>سجّل حسابك أو ادخل إذا كان عندك حساب.</p></div>
+    <div class="card pad">
+      <p class="note" id="completeNote" hidden>حسابك <b id="completeEmail" class="ltr" style="unicode-bidi:isolate"></b> موجود، بس بياناتك ناقصة. كمّلها تحت عشان يكتمل تسجيلك. <button type="button" class="btn sm ghost" id="completeOut">مو حسابي؟ خروج</button></p>
+      <div class="tabs" role="tablist" id="joinTabs">
+        <button type="button" role="tab" id="tabUp" aria-selected="true">حساب جديد</button>
+        <button type="button" role="tab" id="tabIn" aria-selected="false">تسجيل الدخول</button>
+      </div>
+      <form id="upForm" autocomplete="on">
+        <!-- الخطوة 1: نوع الانضمام -->
+        <div class="step" id="upStep1">
+          <p class="step-t"><span class="step-n">1</span> وش تبي تكون في النادي؟</p>
+          <div class="kinds" role="radiogroup" aria-label="نوع الانضمام">
+            <button type="button" class="kind" data-kind="member"><span class="k-i">🏮</span><b>عضو في النادي</b><small>تنضم للجنة وتجمع نقاط وتشارك في الفعاليات. <em>تدخل على طول</em></small></button>
+            <button type="button" class="kind" data-kind="beneficiary"><span class="k-i">🤝</span><b>مستفيد</b><small>تحضر الفعاليات والبرامج بدون لجنة ولا نقاط. <em>تدخل على طول</em></small></button>
+            <button type="button" class="kind" data-kind="lead"><span class="k-i">⭐</span><b>منصب إداري</b><small>نائب رئيس، رئيس لجنة أو نائبه. <em class="w">يحتاج اعتماد الإدارة</em></small></button>
+          </div>
+        </div>
+        <!-- الخطوة 2: البيانات -->
+        <div class="step" id="upStep2" hidden>
+          <div class="step-h"><p class="step-t"><span class="step-n">2</span> بياناتك <span class="kind-chip" id="upKindChip"></span></p><button type="button" class="btn ghost sm" id="upBack">→ تغيير</button></div>
+          <input type="hidden" name="kind" id="upKind">
+          <label>الاسم الكامل<input name="name" required maxlength="60" autocomplete="name" placeholder="الاسم الثلاثي"></label>
+          <div class="row2 cred">
+            <label>البريد الإلكتروني<input name="email" type="email" class="ltr" required autocomplete="email"></label>
+            <label>كلمة المرور <small>6 أحرف على الأقل</small><input name="password" type="password" class="ltr" required minlength="6" autocomplete="new-password"></label>
+          </div>
+          <fieldset class="seg"><legend>أنا</legend>
+            <label><input type="radio" name="gender" value="m" required> طالب</label>
+            <label><input type="radio" name="gender" value="f" required> طالبة</label>
+          </fieldset>
+          <div class="row2">
+            <label>الكلية<select name="college" class="colSel" required></select></label>
+            <label class="colOther" hidden>اسم الكلية<input name="collegeOther" maxlength="60" placeholder="اكتب اسم كليتك"></label>
+          </div>
+          <label>التخصص<input name="major" required maxlength="60" placeholder="مثال: علوم الحاسب"></label>
+          <label id="upRoleWrap" hidden>المنصب<select name="role" id="upRole"></select></label>
+          <div class="row2">
+            <label id="upComWrap">اللجنة<select name="committee" id="upCom"></select></label>
+            <label id="upPatrolWrap" hidden><span id="upPatrolLbl">الرهط (اختياري)</span><select name="patrol" id="upPatrol"></select></label>
+          </div>
+          <p class="note" id="upHint"></p>
+          <p class="err" id="upErr" role="alert"></p>
+          <button class="btn gold" id="upSubmit">إنشاء الحساب</button>
+        </div>
+      </form>
+      <form id="inForm" hidden>
+        <label>البريد الإلكتروني<input name="email" type="email" class="ltr" required autocomplete="email"></label>
+        <label>كلمة المرور<input name="password" type="password" class="ltr" required autocomplete="current-password"></label>
+        <p class="err" id="inErr" role="alert"></p>
+        <button class="btn">دخول</button>
+        <button type="button" class="btn ghost sm" id="forgot">نسيت كلمة المرور؟</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ============ حسابي ============ -->
+<section class="page" data-page="profile" hidden>
+  <div class="narrow" style="max-width:640px">
+    <div class="head"><h1>حسابي</h1><p id="meLine"></p><p class="mypts" id="myPts" hidden></p></div>
+    <div class="card pad">
+      <form id="meForm">
+        <label>الاسم<input name="name" required maxlength="60"></label>
+        <div class="row2">
+          <label>حساب X<input name="x" class="ltr" placeholder="@username"></label>
+          <label>LinkedIn<input name="linkedin" class="ltr" placeholder="linkedin.com/in/..."></label>
+        </div>
+        <div class="row2">
+          <label>الكلية<select name="college" class="colSel"></select></label>
+          <label class="colOther" hidden>اسم الكلية<input name="collegeOther" maxlength="60" placeholder="اكتب اسم كليتك"></label>
+        </div>
+        <label>التخصص<input name="major" maxlength="60" placeholder="مثال: علوم الحاسب"></label>
+        <p class="err" id="meErr" role="alert"></p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn">حفظ</button><button type="button" class="btn ghost" id="outBtn">تسجيل الخروج</button></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ============ الشات العام ============ -->
+<section class="page" data-page="chat" hidden>
+  <div class="narrow">
+    <div class="head"><h1>الشات العام</h1><p>مكان لكل أعضاء النادي يسولفون ويتواصلون، خلك محترم 🤝</p></div>
+    <div class="card chat">
+      <div class="chat-box" id="chatBox" aria-live="polite"></div>
+      <form id="chatForm" class="chat-f">
+        <textarea name="text" required maxlength="500" rows="1" placeholder="اكتب رسالتك…" aria-label="رسالتك"></textarea>
+        <button class="btn">إرسال</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ============ تسجيل النقاط ============ -->
+<section class="page" data-page="points" hidden>
+  <div class="wrap">
+    <div class="head"><h1>لوحة النقاط</h1><p>الأعلى نقاطًا في النادي كامل، والأعلى في كل لجنة.</p><p class="note" id="ptRole" hidden style="max-width:640px;margin:12px auto 0"></p></div>
+    <div class="card pad lb-card">
+      <div class="lb-h"><h2>🏆 توب 10 في النادي</h2><small class="muted">تتحدث مباشرة</small></div>
+      <ol class="lbl" id="ptTop"></ol>
+    </div>
+    <h2 class="sec-t">الأعلى في كل لجنة</h2>
+    <div class="lbcs" id="ptComs"></div>
+  </div>
+</section>
+
+<!-- ============ الإدارة ============ -->
+<section class="page" data-page="admin" hidden>
+  <div class="wrap">
+    <div class="head"><h1>لوحة الإدارة</h1><p>اعتماد المناصب الإدارية، وتعديل أدوار الأعضاء، وتحديد فريق تسجيل النقاط.</p></div>
+    <div class="tabs atabs" role="tablist" id="adTabs">
+      <button type="button" role="tab" data-at="req" aria-selected="true">الطلبات <span class="badge wait" id="pendN">0</span></button>
+      <button type="button" role="tab" data-at="mem" aria-selected="false">الأعضاء <span class="badge" id="allN">0</span></button>
+      <button type="button" role="tab" data-at="rec" aria-selected="false">مسجّلو النقاط <span class="badge" id="recN">0/10</span></button>
+    </div>
+    <div class="card pad" data-ap="req"><p class="note" style="margin-bottom:12px">هنا تظهر طلبات المناصب الإدارية فقط. العضو والمستفيد يدخلون مباشرة بدون اعتماد.</p><div id="pendBox"></div></div>
+    <div class="card pad" data-ap="mem" hidden>
+      <div class="filters">
+        <input id="search" placeholder="ابحث بالاسم…" aria-label="بحث">
+        <select id="fCom" aria-label="اللجنة"></select>
+        <select id="fG" aria-label="الجنس"><option value="">الكل</option><option value="m">الطلاب</option><option value="f">الطالبات</option></select>
+      </div>
+      <ul class="mlist" id="allBox"></ul>
+    </div>
+    <div class="card pad" data-ap="rec" hidden>
+      <p class="note">لكل لجنة مسجّل للطلاب ومسجّلة للطالبات. يضيف ويحذف نقاط أعضاء اللجنة من نفس جنسه فقط، وما يسجّل لنفسه.<br>الرئيس ونوابه ورؤساء لجنة التقنية والموارد البشرية ونوابهم عندهم صلاحية كاملة تلقائيًا، فما يحتاجون يتحددون هنا.</p>
+      <div class="recs" id="recBox"></div>
+      <div class="danger"><div><b>تصفير كل النقاط</b><p>يحذف كل النقاط المسجّلة لكل الأعضاء واللجان، ويرجع الترتيب من الصفر. ما يمكن التراجع عنه.</p></div><button type="button" class="btn del" id="resetPts">تصفير كل النقاط</button></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="f-in two">
+    <div><strong>نادي نبراس — جامعة أم القرى</strong><br><small>نبراس.. وعيٌ يحمي وأثرٌ يبقى · عمادة شؤون الطلاب</small></div>
+    <div class="f-c">
+      <a class="tag" href="#help">استشارات الإدمان 1955 · بلاغات المخدرات 995</a>
+      <div class="handles">
+        <a class="chip" href="https://x.com/NebrasClub_UQU" target="_blank" rel="noopener">X @NebrasClub_UQU</a>
+        <a class="chip" href="https://linktr.ee/NebrasClub_UQU" target="_blank" rel="noopener">كل روابطنا</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="gh" viewBox="0 0 24 24"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5Z"/></symbol>
+  <symbol id="xl" viewBox="0 0 24 24"><path d="M18.9 2H22l-7.6 8.7L23 22h-6.8l-5.3-6.9L4.8 22H1.7l8.1-9.3L1 2h7l4.8 6.3L18.9 2Zm-1.2 18h1.7L6.4 3.9H4.6L17.7 20Z"/></symbol>
+  <symbol id="li" viewBox="0 0 24 24"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11H3v-11Zm6.5 0h3.8v1.5h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.65 4.77 6.1v5.45h-4v-4.83c0-1.15-.02-2.63-1.6-2.63-1.6 0-1.85 1.25-1.85 2.55v4.91h-4v-11Z"/></symbol>
+</svg>
+
+<script src="plan.js?v=2"></script>
+<script src="firebase-config.js?v=2" onerror="window.FIREBASE_CONFIG=null"></script>
+<script src="app.js?v=2"></script>
+</body>
+</html>
