@@ -29,7 +29,8 @@ service cloud.firestore {
         || (signedIn() && request.auth.uid == uid
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'x', 'linkedin', 'college', 'major'])
             && request.resource.data.name is string && request.resource.data.name.size() > 1 && request.resource.data.name.size() <= 80)
-        || (pointsAll() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pointsFor']));
+        || (pointsAll() && (resource.data.role != 'president' || me().role == 'president')
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pointsFor']));
       allow delete: if isAdmin() && (resource.data.role != 'president' || me().role == 'president');
     }
 
