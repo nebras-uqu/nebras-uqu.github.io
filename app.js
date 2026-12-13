@@ -10,7 +10,6 @@ const COMMITTEES = [
   { id: 'quality', name: 'لجنة جودة الحياة' },
   { id: 'comp',    name: 'لجنة المسابقات والأنشطة الرياضية' },
   { id: 'hr',      name: 'لجنة الموارد البشرية' },
-  { id: 'media',   name: 'لجنة الإعلام والتصميم' },
 ];
 // الهيكل: رئيس النادي + 3 نواب، ولكل لجنة رئيسان ونائبان (طلاب وطالبات معًا)
 const LIMITS = { president: 1, vp: 3, leader: 2, deputy: 2, patrol_leader: 1 };
@@ -814,7 +813,7 @@ function paintAll() {
       && (!fc || (fc === '_none' ? !u.committee : fc === '_ben' ? u.role === 'beneficiary' : u.committee === fc)))
     .sort((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role] || (a.name || '').localeCompare(b.name || '', 'ar'));
   $('#allN').textContent = ar(allCache.filter(u => u.approved).length);
-  const roleOpts = r => Object.entries(ROLES).filter(([k]) => k !== 'president' || me.role === 'president' || r === 'president').map(([k, v]) => `<option value="${k}" ${k === r ? 'selected' : ''}>${v}</option>`).join('');
+  const roleOpts = r => Object.entries(ROLES).filter(([k]) => k !== 'patrol_leader' && (k !== 'president' || me.role === 'president' || r === 'president')).map(([k, v]) => `<option value="${k}" ${k === r ? 'selected' : ''}>${v}</option>`).join('');
   const comOpts = c => `<option value="">بدون لجنة</option>` + COMMITTEES.map(x => `<option value="${x.id}" ${x.id === c ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
   $('#allBox').innerHTML = list.map(u => {
     const self = u.uid === me.uid, locked = self || (u.role === 'president' && me.role !== 'president'), open = openMem === u.uid;
