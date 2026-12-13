@@ -606,7 +606,7 @@ function paintPlanImport(list, today) {
     let n = 0;
     try {
       for (const { p, key } of miss) {
-        await api.addEvent({ title: p.t.slice(0, 80), date: p.date, time: (p.time || '').slice(0, 30), place: (p.place || '').slice(0, 120), audience: 'all', committee: '', desc: (p.desc || '').slice(0, 500), by: me.uid, needVol: false, volNeeded: 0, comRoles: {}, planKey: key });
+        await api.addEvent({ title: p.t.slice(0, 80), date: p.date, time: (p.time || '').slice(0, 30), place: (p.place || '').slice(0, 120), audience: p.aud === 'f' ? 'f' : 'all', committee: '', desc: (p.desc || '').slice(0, 500), by: me.uid, needVol: false, volNeeded: 0, comRoles: {}, planKey: key });
         n++;
       }
       toast('تمت إضافة ' + ar(n) + ' فعالية');
@@ -849,7 +849,7 @@ function planCard(e) {
   return `<article class="card pc ${k}"><div class="pc-d">${e.date ? `<b>${ar(+e.date.slice(8))}</b><span>${esc(planMonth(e.date).split(' ')[0])}</span>` : '<b>—</b>'}</div>
     <div class="pc-b"><div class="pc-t"><h3>${esc(e.t)}</h3><span class="st ${k}">${s}</span></div>
     <p class="pc-m">${[e.date && planDay(e.date), e.time, e.place].filter(Boolean).map(esc).join(' · ')}</p>
-    <div class="pc-tags"><span>${esc(e.cls)}</span><span>${esc(e.field)}</span>${e.ext ? `<span class="ext">بالتعاون مع ${esc(e.ext)}</span>` : ''}</div>
+    <div class="pc-tags">${e.aud === 'f' ? '<span class="aud f">للطالبات</span>' : e.aud === 'all' ? '<span class="aud">مشتركة: طلاب وطالبات</span>' : ''}<span>${esc(e.cls)}</span><span>${esc(e.field)}</span>${e.ext ? `<span class="ext">بالتعاون مع ${esc(e.ext)}</span>` : ''}</div>
     <details><summary>التفاصيل</summary><p>${esc(e.desc)}</p><p class="muted"><b>الهدف:</b> ${esc(e.goal)}</p></details></div></article>`;
 }
 function renderPlan() {

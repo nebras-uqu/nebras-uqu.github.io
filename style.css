@@ -605,3 +605,6 @@ body.noscroll{overflow:hidden}
 .qr-acts{display:flex;gap:10px;margin-top:6px}
 @keyframes qrIn{from{opacity:0;transform:translateY(4px)}}
 #expBtn{margin-top:12px}
+.pc-tags .aud{background:color-mix(in srgb,var(--petrol) 16%,transparent);color:var(--teal);font-weight:700}
+.pc-tags .aud.f{background:color-mix(in srgb,#b0447a 14%,transparent);color:#9b3a6b}
+@media (prefers-color-scheme:dark){.pc-tags .aud.f{color:#f0a6cb}}
