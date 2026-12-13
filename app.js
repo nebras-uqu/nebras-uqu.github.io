@@ -544,6 +544,29 @@ function closeComModal(silent) {
 }
 
 // ===================== الفعاليات =====================
+// استيراد فعاليات البرنامج القادمة (من plan.js) لقائمة التسجيل — للرئيس والنائب فقط
+function planMissing(list, today) {
+  const have = new Set(list.map(e => e.planKey || (e.title + '|' + e.date)));
+  return (window.NEBRAS_PLAN || []).filter(p => !p.done && /^\d{4}-\d\d-\d\d$/.test(p.date) && p.date >= today)
+    .map(p => ({ p, key: p.date + '|' + p.t })).filter(x => !have.has(x.key) && !have.has(x.p.t.slice(0, 80) + '|' + x.p.date));
+}
+function paintPlanImport(list, today) {
+  const box = $('#evImport'); if (!box) return;
+  const miss = isAdmin(me) ? planMissing(list, today) : [];
+  box.hidden = !miss.length; if (!miss.length) return;
+  $('#evImpN').textContent = ar(miss.length);
+  $('#evImpBtn').onclick = e => busy(e.currentTarget, async () => {
+    let n = 0;
+    try {
+      for (const { p, key } of miss) {
+        await api.addEvent({ title: p.t.slice(0, 80), date: p.date, time: (p.time || '').slice(0, 30), place: (p.place || '').slice(0, 120), audience: 'all', committee: '', desc: (p.desc || '').slice(0, 500), by: me.uid, needVol: false, volNeeded: 0, comRoles: {}, planKey: key });
+        n++;
+      }
+      toast('تمت إضافة ' + ar(n) + ' فعالية');
+    } catch (e2) { toast((n ? 'انضاف ' + ar(n) + ' وتوقف: ' : '') + errMsg(e2), true); }
+    renderEvents();
+  });
+}
 async function renderEvents() {
   const box = $('#evBox'); box.innerHTML = '<p class="empty">جارٍ التحميل…</p>';
   $('#evAdd').hidden = !isLead(me);
@@ -552,6 +575,7 @@ async function renderEvents() {
   if (isLead(me)) { try { people = await api.users(); } catch {} }
   const nameOf = uid => people.find(u => u.uid === uid)?.name || '';
   const today = new Date().toISOString().slice(0, 10);
+  paintPlanImport(list, today);
   const up = list.filter(e => e.date >= today).sort((a, b) => a.date.localeCompare(b.date)), past = list.filter(e => e.date < today).sort((a, b) => b.date.localeCompare(a.date));
   // المتطوعون: عدد مطلوب، والعضو يتطوّع بنفسه لين يكتمل العدد
   const volHtml = e => {

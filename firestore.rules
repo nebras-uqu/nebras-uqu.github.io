@@ -16,13 +16,16 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if resource.data.public == true || (signedIn() && request.auth.uid == uid) || approved();
       allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.name is string && request.resource.data.name.size() > 1 && request.resource.data.name.size() <= 80
+        && request.resource.data.role in ['president', 'vp', 'leader', 'deputy', 'member', 'beneficiary']
         && request.resource.data.public == false
         && request.resource.data.get('pointsFor', '') == ''
         && (request.resource.data.approved == false
             || request.resource.data.role in ['member', 'beneficiary']);
       allow update: if isAdmin()
         || (signedIn() && request.auth.uid == uid
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'x', 'linkedin', 'college', 'major']))
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'x', 'linkedin', 'college', 'major'])
+            && request.resource.data.name is string && request.resource.data.name.size() > 1 && request.resource.data.name.size() <= 80)
         || (pointsAll() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pointsFor']));
       allow delete: if isAdmin();
     }
@@ -30,7 +33,7 @@ service cloud.firestore {
     // الأعداد
     match /stats/{id} {
       allow read: if true;
-      allow write: if signedIn();
+      allow write: if isLead();
     }
 
     // الإعلانات والتغريدات
@@ -54,7 +57,8 @@ service cloud.firestore {
     // المحادثة
     match /chat/{id} {
       allow read: if approved();
-      allow create: if approved() && request.resource.data.uid == request.auth.uid;
+      allow create: if approved() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.text is string && request.resource.data.text.size() <= 500;
       allow delete: if isAdmin() || (approved() && resource.data.get('uid', '') == request.auth.uid);
     }
 
