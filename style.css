@@ -608,3 +608,94 @@ body.noscroll{overflow:hidden}
 .pc-tags .aud{background:color-mix(in srgb,var(--petrol) 16%,transparent);color:var(--teal);font-weight:700}
 .pc-tags .aud.f{background:color-mix(in srgb,#b0447a 14%,transparent);color:#9b3a6b}
 @media (prefers-color-scheme:dark){.pc-tags .aud.f{color:#f0a6cb}}
+
+/* =====================================================================
+   هوية نبراس «الفانوس» — طبقة تصميم مستقلة عن منصة الجوالة
+   المشترك: ألوان جامعة أم القرى (التركوازي والذهبي) فقط
+   ===================================================================== */
+@font-face{font-family:"Plex";font-weight:400;font-display:swap;src:url(assets/fonts/plex-arabic-400.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Plex";font-weight:500;font-display:swap;src:url(assets/fonts/plex-arabic-500.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Plex";font-weight:700 800;font-display:swap;src:url(assets/fonts/plex-arabic-700.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Plex";font-weight:400;font-display:swap;src:url(assets/fonts/plex-latin-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Plex";font-weight:500;font-display:swap;src:url(assets/fonts/plex-latin-500.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Plex";font-weight:700 800;font-display:swap;src:url(assets/fonts/plex-latin-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+:root{
+  --bg:light-dark(#FBF8F2,#061B21);--panel:light-dark(#FFFFFF,#0B2A31);--soft:light-dark(#F3EEE4,#0F343C);
+  --line:light-dark(#ECE5D7,#16444D);--ink:light-dark(#10292F,#EEF3F2);--muted:light-dark(#6B6A66,#A9BDBD);
+  --teal:light-dark(#00676E,#7FD3CF);--glow:#E9B45A;--night:#051E26;
+  --r:22px;--sh:0 1px 2px rgb(16 41 47/.05),0 12px 32px -14px rgb(16 41 47/.22)}
+body{font-family:"Plex",system-ui,sans-serif!important;font-size:16.5px;letter-spacing:0}
+h1,h2,h3,.sec-t,.btn{font-family:"Plex",system-ui,sans-serif}
+h1{letter-spacing:-.3px}
+
+/* شريط التنقل: فاتح وشفاف بدل الداكن */
+.nav{background:color-mix(in srgb,var(--bg) 82%,transparent)!important;backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line)!important}
+.brand,.brand-t b{color:var(--teal)!important}
+.brand-t small{color:var(--muted)!important}
+.links a{color:var(--ink);font-weight:500;border-radius:999px}
+.links a:hover{background:color-mix(in srgb,var(--teal) 9%,transparent)}
+.links a.on{background:var(--teal);color:light-dark(#fff,#061B21)}
+.links a.help-l{color:light-dark(#9a5f12,var(--glow))}
+.links a.cta{border:1.5px solid var(--glow);color:var(--ink);border-radius:999px}
+.burger{border-color:var(--line)}
+.burger span{background:var(--ink)}
+@media(max-width:900px){.links{background:var(--bg)!important;border-bottom:1px solid var(--line)}.links a{background:var(--soft)}}
+
+/* الواجهة: سماء ليلية وفانوس يضيء */
+.hero{position:relative;overflow:hidden;isolation:isolate;background:var(--night)!important;color:#fff;border:0;text-align:center!important;
+  padding:clamp(46px,8vw,96px) 18px clamp(56px,9vw,110px)!important}
+.hero:before{content:"";position:absolute;inset:0;z-index:-2;background:
+  radial-gradient(520px 380px at 50% 38%,rgb(233 180 90/.30),transparent 70%),
+  radial-gradient(900px 500px at 50% 120%,rgb(0 103 110/.55),transparent 70%),
+  linear-gradient(180deg,#041820,#062a31)}
+.hero:after{content:"";position:absolute;inset:0;z-index:-1;opacity:.5;background-image:
+  radial-gradient(1.4px 1.4px at 12% 22%,#fff8,transparent),radial-gradient(1.2px 1.2px at 82% 18%,#fff7,transparent),
+  radial-gradient(1px 1px at 28% 70%,#fff6,transparent),radial-gradient(1.3px 1.3px at 68% 62%,#fff7,transparent),
+  radial-gradient(1px 1px at 92% 78%,#fff5,transparent),radial-gradient(1.2px 1.2px at 6% 86%,#fff6,transparent),
+  radial-gradient(1px 1px at 44% 12%,#fff6,transparent),radial-gradient(1.1px 1.1px at 58% 88%,#fff5,transparent)}
+.hero-in{display:block!important;max-width:760px!important}
+.hero-id{text-align:center}
+.hero .hero-logo{width:clamp(150px,20vw,210px)!important;filter:drop-shadow(0 0 28px rgb(233 180 90/.45))}
+.hero-w{color:#fff!important;font-size:clamp(28px,4.6vw,48px)!important;font-weight:700;margin:22px 0 10px!important;line-height:1.25!important}
+.hero-p{color:#cfe1e0!important;font-size:clamp(16px,2vw,19px)!important;max-width:46ch!important}
+.hero .hero-h{color:var(--glow)!important;font-size:17px!important;font-weight:500;opacity:.9}
+.hero-s{color:#F3D7A2!important;font-size:clamp(16px,2vw,20px)!important}
+.hero .hero-cta{margin-top:24px!important;gap:12px}
+.hero .btn.gold{background:linear-gradient(135deg,#F0C46E,#C9973F);color:#1d1404;box-shadow:0 8px 26px -8px rgb(233 180 90/.8)}
+.hero .btn.ghost{background:rgb(255 255 255/.08)!important;color:#fff!important;border:1.5px solid rgb(255 255 255/.28)!important}
+.lantern{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.lantern i{position:absolute;left:50%;top:38%;width:2px;height:46vh;background:linear-gradient(rgb(233 180 90/.35),transparent);transform-origin:top center;filter:blur(1px)}
+.lantern i:nth-child(1){transform:rotate(28deg)}.lantern i:nth-child(2){transform:rotate(0deg);opacity:.6}.lantern i:nth-child(3){transform:rotate(-28deg)}
+.hero .lantern{animation:glow 5s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.75}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.hero .lantern{animation:none}}
+
+/* البطاقات والأزرار */
+.card,.stat,.pc,.dn,.sk{border:1px solid color-mix(in srgb,var(--line) 70%,transparent)!important;border-radius:var(--r)!important;box-shadow:var(--sh)!important;background:var(--panel)}
+.dn{border-top:0!important}
+.btn{border-radius:999px!important;padding-inline:22px}
+.btn.sm{padding-inline:14px}
+.btn.gold{background:linear-gradient(135deg,#E2B65E,#B08B44);color:#1d1404}
+.btn.ghost{border-color:var(--line)}
+.badge{border-radius:999px}
+
+/* عناوين الأقسام: شعلة صغيرة بدل الخط */
+.sec-t{display:flex;align-items:center;gap:10px;font-size:clamp(22px,3vw,28px);color:var(--ink)!important}
+.sec-t:before{content:"";flex:none;width:12px;height:12px;border-radius:50%;background:var(--glow);box-shadow:0 0 0 5px color-mix(in srgb,var(--glow) 22%,transparent),0 0 18px var(--glow)}
+.head h1{color:var(--ink)}
+.head:before{content:"نادي نبراس";display:block;width:max-content;margin:0 auto 10px;font-size:13px;font-weight:700;letter-spacing:.5px;color:light-dark(#9a5f12,var(--glow));background:color-mix(in srgb,var(--glow) 16%,transparent);padding:4px 12px;border-radius:999px}
+
+/* شريط المساعدة وبطاقة الاختبار */
+.help-strip{border-radius:var(--r)!important;background:linear-gradient(135deg,light-dark(#FFF4E0,#2a2410),light-dark(#FDECCB,#1f2a1c))!important;border:1px solid color-mix(in srgb,var(--glow) 40%,transparent)!important;color:var(--ink)!important}
+.help-strip b{color:light-dark(#7a4a0c,#F3D7A2)!important}
+.help-strip span{color:var(--muted)!important}
+.tw-sec .tw-card{margin:0}
+.stats{gap:14px}
+.stat b{color:var(--teal)!important}
+
+/* التذييل */
+footer{background:var(--night)!important;position:relative;overflow:hidden}
+footer:before{content:"";position:absolute;inset:0;background:radial-gradient(500px 200px at 85% 0,rgb(233 180 90/.18),transparent 70%);pointer-events:none}
+.tw-sec .tw-card{background:var(--panel)!important;border:1px solid color-mix(in srgb,var(--line) 70%,transparent)!important;color:var(--ink)!important;box-shadow:var(--sh);border-radius:var(--r)!important}
+.tw-sec .tw-card h2{color:var(--ink)!important}

@@ -2,14 +2,14 @@
    الصفحة نفسها: من الشبكة أولًا (عشان التحديثات توصل فورًا) ولو النت مقطوع نعرض المحفوظة.
    الملفات اللي معها ?v= : من الذاكرة مباشرة، لأن رقم الإصدار يتغيّر مع كل تحديث.
    الإصدار يتحدّث تلقائيًا مع version.txt عبر build.sh */
-const VERSION = '10';
+const VERSION = '11';
 const CACHE = 'nebras-v' + VERSION;
 const SHELL = [
   './', 'index.html?v=' + VERSION,
   'style.min.css?v=' + VERSION, 'app.min.js?v=' + VERSION, 'plan.min.js?v=' + VERSION, 'firebase-config.js?v=' + VERSION,
   'manifest.webmanifest',
   'assets/img/logo-color.webp', 'assets/img/logo-white.webp', 'assets/img/symbol-white.webp', 'assets/img/emblem.webp',
-  'assets/fonts/tajawal-arabic-400-normal.woff2', 'assets/fonts/tajawal-arabic-700-normal.woff2'
+  'assets/fonts/plex-arabic-400.woff2', 'assets/fonts/plex-arabic-700.woff2', 'assets/img/symbol-color.webp'
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
