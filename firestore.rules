@@ -62,6 +62,22 @@ service cloud.firestore {
       allow delete: if isAdmin() || (approved() && resource.data.get('uid', '') == request.auth.uid);
     }
 
+    // كود الحضور (سري: القادة فقط)
+    match /events/{eid}/private/{doc} {
+      allow read, write: if isLead();
+    }
+
+    // تسجيل الحضور: العضو يسجّل نفسه فقط، ولازم الكود صحيح وما انتهت صلاحيته
+    match /checkins/{cid} {
+      allow read: if isLead() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if approved()
+        && request.resource.data.uid == request.auth.uid
+        && cid == request.resource.data.eid + '_' + request.auth.uid
+        && request.resource.data.code == get(/databases/$(database)/documents/events/$(request.resource.data.eid)/private/checkin).data.code
+        && request.time < get(/databases/$(database)/documents/events/$(request.resource.data.eid)/private/checkin).data.until;
+      allow delete: if isAdmin();
+    }
+
     // النقاط
     match /points/{id} {
       allow read: if approved();

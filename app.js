@@ -71,11 +71,13 @@ function toast(msg, bad) {
   t.textContent = msg; t.classList.toggle('bad', !!bad); t.hidden = false;
   clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3200);
 }
+const rndCode = () => { const a = new Uint8Array(8); crypto.getRandomValues(a); return [...a].map(b => (b % 36).toString(36)).join(''); };
 function errMsg(e) {
   const c = e?.code || e?.message || String(e);
   const map = {
     'auth/email-already-in-use': 'البريد مسجّل مسبقًا، جرّب تسجيل الدخول.',
     'auth/invalid-credential': 'البريد أو كلمة المرور غير صحيحة.', 'auth/wrong-password': 'البريد أو كلمة المرور غير صحيحة.', 'auth/user-not-found': 'البريد أو كلمة المرور غير صحيحة.',
+    'checkin/invalid': 'كود الحضور غير صالح أو انتهت صلاحيته. اطلب من المنظّم يعرض الكود من جديد.',
     'auth/weak-password': 'كلمة المرور ضعيفة، استخدم 6 أحرف على الأقل.', 'auth/invalid-email': 'صيغة البريد غير صحيحة.',
     'auth/too-many-requests': 'محاولات كثيرة، انتظر قليلًا ثم حاول.',
     'profile-save': 'تم إنشاء حسابك بس ما انحفظت بياناتك. حاول مرة ثانية، وإذا تكرر تواصل مع إدارة النادي.', 'permission-denied': 'ما عندك صلاحية لهذا الإجراء.',
@@ -177,6 +179,16 @@ function DemoBackend() {
     async addEvent(e) { need(isLead(me())); (mem.events ||= []).push({ id: 'e' + Date.now(), createdAt: Date.now(), attendees: [], volunteers: [], ...e }); save(); },
     async volunteer(id, on) { const m = me(); need(m && m.approved); const e = mem.events.find(x => x.id === id); e.volunteers = (e.volunteers || []).filter(u => u !== m.uid); if (on) { need((e.volunteers.length) < (e.volNeeded || 0)); e.volunteers.push(m.uid); } save(); },
     async deleteEvent(id) { need(isLead(me())); mem.events = mem.events.filter(e => e.id !== id); save(); },
+    async openCheckin(eid, hours = 3) { need(isLead(me())); const c = { code: rndCode(), until: Date.now() + hours * 36e5 }; (mem.ck ||= {})[eid] = c; save(); return c; },
+    async getCheckin(eid) { need(isLead(me())); return (mem.ck || {})[eid] || null; },
+    async checkin(eid, code) {
+      const m = me(); need(m && m.approved); const c = (mem.ck || {})[eid];
+      if (!c || c.code !== code || Date.now() > c.until) throw { code: 'checkin/invalid' };
+      mem.checkins ||= []; if (mem.checkins.some(x => x.eid === eid && x.uid === m.uid)) return { already: true };
+      mem.checkins.push({ id: eid + '_' + m.uid, eid, uid: m.uid, name: m.name, gender: m.gender || 'm', role: m.role, at: Date.now() }); save(); return {};
+    },
+    async present(eid) { need(isLead(me())); return (mem.checkins || []).filter(x => !eid || x.eid === eid); },
+    watchPresent(eid, f) { const t = setInterval(() => f((mem.checkins || []).filter(x => x.eid === eid)), 2000); f((mem.checkins || []).filter(x => x.eid === eid)); return () => clearInterval(t); },
     async attend(id, on) { const m = me(); need(m && m.approved); const e = mem.events.find(x => x.id === id); e.attendees = (e.attendees || []).filter(u => u !== m.uid); if (on) e.attendees.push(m.uid); save(); },
     async tweets() { return [...mem.tweets].sort((a, b) => b.createdAt - a.createdAt); },
     async addTweet(t) { need(isLead(me())); mem.tweets.push({ id: 't' + Date.now(), createdAt: Date.now(), ...t }); save(); },
@@ -271,6 +283,22 @@ async function FirebaseBackend(cfg) {
     async addEvent(e) { await fs.collection('events').add({ ...e, attendees: [], volunteers: [], createdAt: Date.now() }); },
     async volunteer(id, on) { const F = firebase.firestore.FieldValue; await fs.collection('events').doc(id).update({ volunteers: on ? F.arrayUnion(auth.currentUser.uid) : F.arrayRemove(auth.currentUser.uid) }); },
     async deleteEvent(id) { await fs.collection('events').doc(id).delete(); },
+    async openCheckin(eid, hours = 3) {
+      const code = rndCode(), until = firebase.firestore.Timestamp.fromMillis(Date.now() + hours * 36e5);
+      await fs.collection('events').doc(eid).collection('private').doc('checkin').set({ code, until, by: auth.currentUser.uid });
+      return { code, until: until.toMillis() };
+    },
+    async getCheckin(eid) { const d = await fs.collection('events').doc(eid).collection('private').doc('checkin').get(); if (!d.exists) return null; const x = d.data(); return { code: x.code, until: x.until.toMillis() }; },
+    async checkin(eid, code) {
+      const uid = auth.currentUser.uid, ref = fs.collection('checkins').doc(eid + '_' + uid);
+      const ex = await ref.get().catch(() => null); if (ex?.exists) return { already: true };
+      const u = (await users.doc(uid).get()).data() || {};
+      try { await ref.set({ eid, uid, name: u.name || '', gender: u.gender || 'm', role: u.role || '', code, at: Date.now() }); }
+      catch (e) { if (e.code === 'permission-denied') throw { code: 'checkin/invalid' }; throw e; }
+      return {};
+    },
+    async present(eid) { const q = eid ? fs.collection('checkins').where('eid', '==', eid) : fs.collection('checkins'); return docs(await q.get()); },
+    watchPresent(eid, f) { return fs.collection('checkins').where('eid', '==', eid).onSnapshot(q => f(docs(q)), () => f(null)); },
     async attend(id, on) { const F = firebase.firestore.FieldValue; await fs.collection('events').doc(id).update({ attendees: on ? F.arrayUnion(auth.currentUser.uid) : F.arrayRemove(auth.currentUser.uid) }); },
     async tweets() { return docs(await twC.get()).sort((a, b) => b.createdAt - a.createdAt); },
     async addTweet(t) { await twC.add({ ...t, createdAt: Date.now() }); },
@@ -283,7 +311,7 @@ async function FirebaseBackend(cfg) {
 function withCache(raw) {
   const store = new Map(), TTL = 30000;
   const reads = ['users', 'points', 'stats', 'events', 'tweets', 'publicLeaders', 'announcements'];
-  const passthrough = ['mode', 'onAuth', 'watchChat'];
+  const passthrough = ['mode', 'onAuth', 'watchChat', 'watchPresent', 'present', 'getCheckin'];
   const out = {};
   for (const k of Object.keys(raw)) {
     const v = raw[k];
@@ -302,12 +330,15 @@ function withCache(raw) {
 
 // ===================== الحالة والتوجيه =====================
 let api, me = null;
-const PAGES = ['home', 'about', 'plan', 'help', 'leaders', 'committees', 'events', 'chat', 'points', 'join', 'profile', 'admin'];
+const PAGES = ['home', 'about', 'plan', 'help', 'quiz', 'leaders', 'committees', 'events', 'chat', 'points', 'join', 'profile', 'admin'];
 let chatUnsub = null;
 let current = 'home';
 
 function route() {
   if (!api) return;
+  closeMenu();
+  if (location.hash.startsWith('#checkin=')) { handleCheckin(location.hash.slice(9)); return; }
+  try { const ck = sessionStorage.getItem('nb-ck'); if (ck && me?.approved) { sessionStorage.removeItem('nb-ck'); handleCheckin(ck); return; } } catch {}
   let p = location.hash.slice(1) || 'home';
   if (!PAGES.includes(p)) p = 'home';
   if (me?.incomplete) p = 'join';
@@ -634,7 +665,8 @@ async function renderEvents() {
       ${rolesHtml(e)}
       <div class="ev-a"><span class="muted" style="font-size:14px">${ar(n)} مسجّل</span>
       ${canGo ? `<button class="btn sm ${going ? 'ghost' : 'gold'}" data-go="${esc(e.id)}" data-on="${going ? 0 : 1}">${going ? 'إلغاء التسجيل' : 'سأحضر'}</button>` : ''}
-      ${isLead(me) ? `<button class="btn sm del" data-del-ev="${esc(e.id)}">حذف</button>` : ''}</div>${goers}`;
+      ${isLead(me) ? `<button class="btn sm del" data-del-ev="${esc(e.id)}">حذف</button>` : ''}</div>${goers}
+      ${isLead(me) ? `<div class="ck"><div><p class="sub-t">تسجيل الحضور بالكود</p><p class="muted">اعرض الكود على شاشة أو جوال، والحاضرين يمسحونه بالكاميرا ويتسجّل حضورهم مباشرة.</p><p class="ck-n" id="ckN"></p></div><button class="btn sm gold" data-qr="${esc(e.id)}">عرض كود الحضور</button></div>` : ''}`;
   };
   evView = { list, full };
   box.innerHTML = `<h3 class="group-t">القادمة</h3>${up.map(card).join('') || '<p class="empty">لا توجد فعاليات قادمة.</p>'}${past.length ? `<h3 class="group-t">السابقة</h3>${past.map(card).join('')}` : ''}`;
@@ -645,6 +677,7 @@ function showEv(id) {
   const e = evView?.list.find(x => x.id === id), m = $('#evModal');
   if (!e) { closeEv(); return; }
   openEv = id; $('#evModalBody').innerHTML = evView.full(e);
+  if (isLead(me)) api.present(id).then(l => { const n = $('#ckN'); if (n && openEv === id) n.textContent = l.length ? '✅ حضر ' + ar(l.length) + (l.length > 2 && l.length < 11 ? ' أشخاص' : ' شخص') : 'ما سجّل أحد حضوره للحين'; }).catch(() => {});
   if (m.hidden) { m.hidden = false; document.body.classList.add('noscroll'); $('#evModalX').focus(); }
 }
 function closeEv() { const m = $('#evModal'); openEv = null; if (m.hidden) return; m.hidden = true; document.body.classList.remove('noscroll'); }
@@ -702,7 +735,7 @@ function adShow(t) {
   document.querySelectorAll('#adTabs [data-at]').forEach(b => b.setAttribute('aria-selected', b.dataset.at === t));
   document.querySelectorAll('[data-ap]').forEach(p => p.hidden = p.dataset.ap !== t);
 }
-function paintPendBadge(n) { const b = $('#navPend'); if (!b) return; b.hidden = !n; b.textContent = n; }
+function paintPendBadge(n) { for (const b of [$('#navPend'), $('#burgerPend')]) { if (!b) continue; b.hidden = !n; b.textContent = n; } }
 // فريق تسجيل النقاط: خانة لكل لجنة × طلاب/طالبات
 function paintRecs() {
   const eligible = g => allCache.filter(u => u.approved && u.role !== 'beneficiary' && (u.gender || 'm') === g && !isPointsAll(u) && u.uid !== me.uid)
@@ -853,6 +886,7 @@ function renderUpHome() {
 }
 
 const RENDER = {
+  quiz: renderQuiz,
   home: () => { renderStats(); renderTweets(); renderHomeAnn(); renderUpHome(); renderDoneHome(); },
   plan: renderPlan, help: () => {},
   leaders: renderLeaders, committees: renderCommittees, events: renderEvents, profile: renderProfile, admin: renderAdmin,
@@ -1063,6 +1097,139 @@ function bind() {
   let first = true;
   api.onAuth(u => { me = u; paintNav(); if (first) { first = false; route(); } else route(); });
 })();
+
+
+// ===================== قائمة الجوال =====================
+function closeMenu() { const l = $('#links'), b = $('#burger'); if (!l || !b) return; l.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); }
+(() => {
+  const b = $('#burger'), l = $('#links'); if (!b) return;
+  b.onclick = e => { e.stopPropagation(); const on = !l.classList.contains('open'); l.classList.toggle('open', on); b.setAttribute('aria-expanded', on); };
+  l.addEventListener('click', e => { if (e.target.closest('a')) closeMenu(); });
+  document.addEventListener('click', e => { if (!e.target.closest('.nav')) closeMenu(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+})();
+
+// ===================== نافذة تنبيه عامة =====================
+function notice(icon, title, html, btn = 'تمام', go = null) {
+  $('#noteI').textContent = icon; $('#noteT').textContent = title; $('#noteP').innerHTML = html; $('#noteGo').textContent = btn;
+  $('#noteModal').hidden = false; document.body.classList.add('noscroll'); $('#noteGo').focus();
+  $('#noteGo').onclick = () => { $('#noteModal').hidden = true; document.body.classList.remove('noscroll'); if (go) go(); };
+}
+
+// ===================== تسجيل الحضور بالكود =====================
+async function handleCheckin(raw) {
+  const [eid, code] = decodeURIComponent(raw || '').split('.');
+  const leave = () => history.replaceState(null, '', location.pathname + '#events');
+  if (!eid || !code) { leave(); route(); return; }
+  if (!me || me.incomplete) {
+    try { sessionStorage.setItem('nb-ck', eid + '.' + code); } catch {}
+    history.replaceState(null, '', location.pathname + '#join'); route();
+    toast('سجّل دخولك أو أنشئ حساب، وبعدها يتسجّل حضورك تلقائيًا');
+    return;
+  }
+  if (!me.approved) { leave(); route(); notice('⏳', 'حسابك بانتظار الاعتماد', 'ما نقدر نسجّل حضورك لين تعتمد الإدارة حسابك.'); return; }
+  leave();
+  try {
+    const r = await api.checkin(eid, code);
+    const ev = (await api.events().catch(() => [])).find(x => x.id === eid);
+    route();
+    notice(r.already ? '👌' : '✅', r.already ? 'حضورك مسجّل من قبل' : 'تم تسجيل حضورك', ev ? `في فعالية <b>${esc(ev.title)}</b>. شكرًا لحضورك 💚` : 'شكرًا لحضورك 💚');
+  } catch (e) { route(); notice('⚠️', 'ما تم تسجيل الحضور', esc(errMsg(e))); }
+}
+var qrUnsub = null, qrEv = null;
+async function openQR(eid, renew = false) {
+  const ev = evView?.list.find(x => x.id === eid); if (!ev) return;
+  qrEv = eid;
+  const m = $('#qrModal'), box = $('#qrBox');
+  $('#qrT').textContent = ev.title; box.innerHTML = '<div class="sk" style="width:260px;height:260px;margin:auto"></div>';
+  m.hidden = false; document.body.classList.add('noscroll');
+  try {
+    await (window.qrcode ? Promise.resolve() : loadScript('assets/js/qr.min.js'));
+    let c = renew ? null : await api.getCheckin(eid).catch(() => null);
+    if (!c || c.until < Date.now() + 10 * 6e4) c = await api.openCheckin(eid, 3);
+    const url = location.origin + location.pathname + '#checkin=' + eid + '.' + c.code;
+    const q = qrcode(0, 'M'); q.addData(url); q.make();
+    box.innerHTML = q.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
+    $('#qrUntil').textContent = 'الكود صالح لين ' + new Date(c.until).toLocaleTimeString('ar-SA-u-nu-latn', { hour: 'numeric', minute: '2-digit' });
+    $('#qrLink').onclick = async () => { try { await navigator.clipboard.writeText(url); toast('انسخ الرابط'); } catch { prompt('رابط الحضور', url); } };
+  } catch (e) { box.innerHTML = `<p class="empty">${esc(errMsg(e))}</p>`; }
+  if (qrUnsub) qrUnsub();
+  qrUnsub = api.watchPresent(eid, l => {
+    if (!l) return;
+    $('#qrN').textContent = ar(l.length);
+    $('#qrNames').innerHTML = l.sort((a, b) => b.at - a.at).slice(0, 8).map(x => `<span>${esc(x.name || 'عضو')}</span>`).join('');
+  });
+}
+function closeQR() { $('#qrModal').hidden = true; document.body.classList.remove('noscroll'); if (qrUnsub) { qrUnsub(); qrUnsub = null; } if (qrEv && openEv) showEv(openEv); qrEv = null; }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-qr]'); if (b) { openQR(b.dataset.qr); return; }
+  if (e.target.closest('#qrX')) closeQR();
+  if (e.target.closest('#qrRenew') && qrEv) openQR(qrEv, true);
+});
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#qrModal').hidden) closeQR(); });
+
+// ===================== صح أو خرافة =====================
+var QUIZ = [
+  { q: 'الشيشة أخف ضررًا من السجائر.', a: false, x: 'بالعكس: جلسة شيشة وحدة لمدة ساعة ممكن يستنشق فيها الشخص دخان أكثر بـ ١٠٠ مرة أو أكثر من دخان سيجارة وحدة، حسب منظمة الصحة العالمية. والماء ما ينقّي السموم.' },
+  { q: 'أغلب السجائر الإلكترونية فيها نيكوتين يسبب الإدمان.', a: true, x: 'صح. أغلب منتجات الفيب فيها نيكوتين، وبعض المنتجات المكتوب عليها «بدون نيكوتين» انكشف إن فيها نيكوتين.' },
+  { q: 'الحشيش نبات طبيعي، فما يسبب إدمان.', a: false, x: 'خرافة. «طبيعي» ما تعني آمن. تقريبًا ٣ من كل ١٠ متعاطين للحشيش يصابون باضطراب تعاطيه (CDC)، ويأثر على الذاكرة والتركيز، خصوصًا في عمر الشباب.' },
+  { q: 'حبوب الكبتاجون تساعد على التركيز في المذاكرة.', a: false, x: 'خرافة خطيرة. تسبب أرق وقلق وتوتر وممكن هلاوس، والإدمان عليها سريع، وأي نشاط مؤقت يعقبه انهيار وتعب أشد.' },
+  { q: 'التدخين السلبي يضر اللي حول المدخن.', a: true, x: 'صح. ما فيه مستوى آمن من التدخين السلبي، ويرفع خطر أمراض القلب والرئة عند غير المدخنين، والأطفال أكثر المتضررين.' },
+  { q: 'تجربة المخدرات مرة وحدة ما فيها خطر.', a: false, x: 'خرافة. بعض المواد ممكن تسبب تسمم أو جرعة زائدة من أول مرة، وأغلب حالات الإدمان بدأت بـ«تجربة وحدة بس».' },
+  { q: 'جسمك يبدأ يستفيد من ترك التدخين خلال ساعات.', a: true, x: 'صح. خلال ٢٠ دقيقة ينخفض نبض القلب وضغط الدم، وخلال ١٢ ساعة يرجع مستوى أول أكسيد الكربون في الدم لطبيعته (منظمة الصحة العالمية).' },
+  { q: 'الإدمان ضعف في الشخصية وقلة إرادة.', a: false, x: 'خرافة. الإدمان مرض يغيّر طريقة عمل الدماغ، وله علاج فعّال. طلب المساعدة قوة، مو ضعف.' },
+  { q: 'المدخن يقدر يوقف متى ما بغى بسهولة.', a: false, x: 'خرافة. النيكوتين من أكثر المواد إدمانًا، وأغلب المحاولات تنجح أكثر مع دعم: عيادات الإقلاع، والاستشارة، والأهل والأصحاب.' },
+  { q: 'في السعودية فيه رقم لاستشارات الإدمان بسرية.', a: true, x: 'صح. الرقم ١٩٥٥ لاستشارات الإدمان ضمن المشروع الوطني للوقاية من المخدرات «نبراس»، وتقدر تتصل عنك أو عن شخص تعرفه.' },
+];
+var quiz = { i: 0, score: 0, picked: null };
+function renderQuiz() {
+  const box = $('#quizBox'); if (!box) return;
+  const n = QUIZ.length;
+  if (quiz.i >= n) {
+    const s = quiz.score, msg = s === n ? 'ممتاز! وعيك عالي 👏 شارك الاختبار مع أصحابك.' : s >= 7 ? 'زين! معلوماتك قوية، وصار عندك معلومات جديدة.' : 'ولا يهمك، الحين صرت تعرف أكثر. شارك الاختبار عشان غيرك يستفيد.';
+    const share = `جربت اختبار «صح أو خرافة» من نادي نبراس وجبت ${s} من ${n} — جرّبه: ${location.origin + location.pathname}#quiz`;
+    box.innerHTML = `<div class="qz-end"><div class="qz-score"><b>${ar(s)}</b><span>من ${ar(n)}</span></div><h2>${s === n ? 'العلامة كاملة!' : 'خلصت الاختبار'}</h2><p>${msg}</p>
+      <div class="qz-acts"><button class="btn gold" id="qzShare">شارك النتيجة</button><button class="btn ghost" id="qzAgain">أعد الاختبار</button><a class="btn ghost" href="#help">اطلب المساعدة</a></div></div>`;
+    $('#qzAgain').onclick = () => { Object.assign(quiz, { i: 0, score: 0, picked: null }); renderQuiz(); };
+    $('#qzShare').onclick = async () => { if (navigator.share) { try { await navigator.share({ title: 'صح أو خرافة؟ | نادي نبراس', text: share }); } catch {} } else open('https://wa.me/?text=' + encodeURIComponent(share), '_blank', 'noopener'); };
+    return;
+  }
+  const it = QUIZ[quiz.i], done = quiz.picked !== null, right = done && quiz.picked === it.a;
+  box.innerHTML = `<div class="qz-top"><span>سؤال ${ar(quiz.i + 1)} من ${ar(n)}</span><span>✓ ${ar(quiz.score)}</span></div>
+    <div class="qz-bar"><i style="width:${Math.round((quiz.i + (done ? 1 : 0)) / n * 100)}%"></i></div>
+    <p class="qz-q">${esc(it.q)}</p>
+    <div class="qz-btns"><button class="qz-b t${done && it.a ? ' ok' : ''}${done && quiz.picked === true && !it.a ? ' no' : ''}" data-qz="1" ${done ? 'disabled' : ''}>✓ صح</button><button class="qz-b f${done && !it.a ? ' ok' : ''}${done && quiz.picked === false && it.a ? ' no' : ''}" data-qz="0" ${done ? 'disabled' : ''}>✗ خرافة</button></div>
+    ${done ? `<div class="qz-x ${right ? 'ok' : 'no'}" role="status"><b>${right ? 'إجابة صحيحة 👏' : 'مو بالضبط'}</b><p>${esc(it.x)}</p></div><button class="btn gold qz-next" id="qzNext">${quiz.i + 1 < n ? 'السؤال التالي' : 'شوف نتيجتك'}</button>` : ''}`;
+  box.querySelectorAll('[data-qz]').forEach(b => b.onclick = () => { quiz.picked = b.dataset.qz === '1'; if (quiz.picked === it.a) quiz.score++; renderQuiz(); $('#qzNext')?.focus(); });
+  const nx = $('#qzNext'); if (nx) nx.onclick = () => { quiz.i++; quiz.picked = null; renderQuiz(); $('#quizBox').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+}
+
+// ===================== تصدير بيانات النادي (Excel) =====================
+async function exportExcel(btn) {
+  btn.disabled = true; const old = btn.textContent; btn.textContent = 'جارٍ تجهيز الملف…';
+  try {
+    await (window.XLSX ? Promise.resolve() : loadScript('assets/js/xlsx.mini.min.js'));
+    const [us, evs, pr, pts] = await Promise.all([api.users(), api.events(), api.present().catch(() => []), api.points().catch(() => [])]);
+    const nameOf = id => us.find(u => u.uid === id)?.name || '';
+    const evName = id => evs.find(e => e.id === id)?.title || '';
+    const d = t => t ? new Date(t).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }) : '';
+    const sheet = (rows, widths) => { const ws = XLSX.utils.aoa_to_sheet(rows); ws['!cols'] = widths.map(w => ({ wch: w })); ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: rows.length - 1, c: rows[0].length - 1 } }) }; return ws; };
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, sheet([['الاسم', 'الدور', 'اللجنة', 'الفئة', 'الكلية', 'التخصص', 'الحالة', 'تاريخ التسجيل'],
+      ...us.sort((a, b) => (ROLE_ORDER[a.role] ?? 9) - (ROLE_ORDER[b.role] ?? 9)).map(u => [u.name, ROLES[u.role] || u.role, u.committee ? cname(u.committee) : '', (u.gender || 'm') === 'f' ? 'طالبة' : 'طالب', u.college || '', u.major || '', u.approved ? 'معتمد' : 'بانتظار الاعتماد', d(u.createdAt)])], [28, 16, 24, 8, 30, 22, 16, 16]), 'الأعضاء');
+    XLSX.utils.book_append_sheet(wb, sheet([['الفعالية', 'التاريخ', 'الوقت', 'المكان', 'المسجّلون', 'الحاضرون فعليًا', 'المتطوعون', 'المطلوب من المتطوعين'],
+      ...evs.sort((a, b) => a.date.localeCompare(b.date)).map(e => [e.title, e.date, e.time || '', e.place || '', (e.attendees || []).length, pr.filter(x => x.eid === e.id).length, (e.volunteers || []).length, e.volNeeded || 0])], [40, 12, 18, 40, 11, 14, 11, 12]), 'الفعاليات');
+    XLSX.utils.book_append_sheet(wb, sheet([['الفعالية', 'الاسم', 'الفئة', 'وقت تسجيل الحضور'],
+      ...pr.sort((a, b) => a.at - b.at).map(x => [evName(x.eid), x.name || nameOf(x.uid), x.gender === 'f' ? 'طالبة' : 'طالب', d(x.at)])], [40, 28, 8, 18]), 'الحضور');
+    XLSX.utils.book_append_sheet(wb, sheet([['الاسم', 'اللجنة', 'النقاط', 'السبب', 'سجّلها', 'التاريخ'],
+      ...pts.sort((a, b) => a.createdAt - b.createdAt).map(p => [p.name || nameOf(p.uid) || (p.committee ? cname(p.committee) : ''), p.committee ? cname(p.committee) : '', +p.amount || 0, p.reason || '', p.by || '', d(p.createdAt)])], [28, 24, 8, 40, 22, 16]), 'النقاط');
+    wb.Workbook = { Views: [{ RTL: true }] };
+    XLSX.writeFile(wb, 'بيانات نادي نبراس ' + new Date().toISOString().slice(0, 10) + '.xlsx');
+    toast('تم تنزيل الملف');
+  } catch (e) { toast(errMsg(e), true); }
+  btn.disabled = false; btn.textContent = old;
+}
+document.addEventListener('click', e => { const b = e.target.closest('#expBtn'); if (b) exportExcel(b); });
 
 // تخزين المنصة على الجهاز: تفتح أسرع وتشتغل لو النت ضعيف
 if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
