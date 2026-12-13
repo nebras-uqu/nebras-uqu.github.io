@@ -82,6 +82,22 @@ function errMsg(e) {
   };
   return map[c] || (typeof e === 'string' ? e : 'صار خطأ، حاول مرة ثانية.');
 }
+// هيكل رمادي يظهر وقت التحميل بدل النص
+const skel = (n = 3, cls = 'sk-card') => `<div class="sk-wrap" aria-busy="true" aria-label="جارٍ التحميل">${'<div class="sk ' + cls + '"><i></i><i></i><i></i></div>'.repeat(n)}</div>`;
+// عدّاد متحرك للأرقام لما تظهر في الشاشة
+function countUp(root) {
+  const els = [...root.querySelectorAll('[data-count]')];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const run = el => {
+    const to = +el.dataset.count; if (reduce || !to) { el.textContent = ar(to); return; }
+    const t0 = performance.now(), d = Math.min(1400, 500 + to * 8);
+    const step = t => { const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3); el.textContent = ar(Math.round(to * e)); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  };
+  if (!('IntersectionObserver' in window)) return els.forEach(run);
+  const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { io.unobserve(x.target); run(x.target); } }), { threshold: .4 });
+  els.forEach(el => { if (el.dataset.done) return; el.dataset.done = 1; el.textContent = ar(0); io.observe(el); });
+}
 async function busy(btn, fn) { btn.disabled = true; try { return await fn(); } finally { btn.disabled = false; } }
 
 // ===================== طبقة البيانات: تجريبي =====================
@@ -362,7 +378,8 @@ async function renderStats() {
     ['اللجان', COMMITTEES.length],
     ['إجمالي الفعاليات', evs.length],
   ];
-  $('#statsRow').innerHTML = items.map(([l, v]) => `<div class="stat"><b>${typeof v === 'number' ? ar(v) : v}</b><span>${l}</span></div>`).join('');
+  $('#statsRow').innerHTML = items.map(([l, v]) => `<div class="stat"><b${typeof v === 'number' ? ` data-count="${v}"` : ''}>${typeof v === 'number' ? ar(v) : v}</b><span>${l}</span></div>`).join('');
+  countUp($('#statsRow'));
   const total = id => pts.filter(p => p.committee === id).reduce((s, p) => s + (+p.amount || 0), 0);
   const ranked = COMMITTEES.map(c => ({ ...c, n: comCount(st, c.id), pts: total(c.id) })).sort((a, b) => b.pts - a.pts);
   const top = ranked[0]?.pts > 0 ? ranked[0].id : null;
@@ -389,7 +406,7 @@ async function renderTweets() {
   const dark = false;
   $('#twTrack').innerHTML = list.length ? list.map(t => {
     const id = statusId(t.url), url = postUrl(t.url) || 'https://x.com/NebrasClub_UQU';
-    const fallback = `<div class="who"><img src="assets/img/emblem.png" alt=""><div>نادي نبراس <span>@NebrasClub_UQU</span></div></div>
+    const fallback = `<div class="who"><img src="assets/img/emblem.webp" alt=""><div>نادي نبراس <span>@NebrasClub_UQU</span></div></div>
         ${t.text ? `<p>${esc(t.text)}</p>` : '<p>اضغط لعرض التغريدة في X</p>'}`;
     return `<article class="tw ${id ? 'embed' : ''}">
       ${id ? `<blockquote class="twitter-tweet" data-lang="ar" data-dnt="true" data-conversation="none" ${dark ? 'data-theme="dark"' : ''}>${fallback}<a href="https://twitter.com/NebrasClub_UQU/status/${id}"></a></blockquote>` : fallback}
@@ -459,7 +476,7 @@ function patrolsHtml(users, members) {
   return `<div class="patrols">${grp('m', 'أرهط الطلاب')}${grp('f', 'أرهط الطالبات')}</div>`;
 }
 async function renderLeaders() {
-  const box = $('#leadersBox'); box.innerHTML = '<p class="empty">جارٍ التحميل…</p>';
+  const box = $('#leadersBox'); box.innerHTML = skel(4, 'sk-person');
   const all = (await api.publicLeaders().catch(() => [])).sort((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role]);
   const pres = all.filter(u => ADMIN.includes(u.role));
   let html = `<h3 class="group-t">المستشارون</h3><div class="people p3">${STAFF.map(staffCard).join('')}</div>`;
@@ -486,7 +503,7 @@ function comCard(c, i, top, tag) {
 }
 async function renderCommittees() {
   const box = $('#comBox');
-  if (!box.children.length) box.innerHTML = '<p class="empty">جارٍ التحميل…</p>';
+  if (!box.children.length) box.innerHTML = skel(4);
   // نجيب كل البيانات مع بعض بدل وحدة ورا الثانية
   const [pts, members] = await Promise.all([
     api.points().catch(() => []),
@@ -568,7 +585,7 @@ function paintPlanImport(list, today) {
   });
 }
 async function renderEvents() {
-  const box = $('#evBox'); box.innerHTML = '<p class="empty">جارٍ التحميل…</p>';
+  const box = $('#evBox'); box.innerHTML = skel(3, 'sk-row');
   $('#evAdd').hidden = !isLead(me);
   const list = await api.events().catch(() => []);
   let people = [];
@@ -755,7 +772,7 @@ function paintChat() {
 function renderChat() {
   if (!me?.approved) return;
   if (chatUnsub) return paintChat();
-  $('#chatBox').innerHTML = '<p class="empty">جارٍ التحميل…</p>';
+  $('#chatBox').innerHTML = skel(4, 'sk-msg');
   chatUnsub = api.watchChat(list => { if (list === null) { $('#chatBox').innerHTML = '<p class="empty">تعذّر تحميل الشات.</p>'; return; } chatList = list; paintChat(); });
 }
 function paintAll() {
@@ -814,6 +831,21 @@ function renderPlan() {
   for (const e of list) { const mm = e.date ? planMonth(e.date) : 'بدون تاريخ'; if (mm !== m) { html += `<h3 class="pm">${esc(mm)}</h3>`; m = mm; } html += planCard(e); }
   $('#planBox').innerHTML = html + (list.length ? '' : '<p class="empty">ما فيه فعاليات تطابق البحث.</p>');
 }
+// معرض الفعاليات المنجزة في الرئيسية
+const CLS_ICON = { 'مبادرات': '🤝', 'معارض ومؤتمرات': '🖼️', 'زيارات تثقيفية': '🚌', 'أيام عالمية': '🌍', 'حملات توعوية': '📣', 'لقاءات': '🎤', 'ورش عمل': '🛠️', 'أنشطة رياضية': '🏃', 'خدمة مجتمعية': '💚', 'مسابقات': '🏆', 'رحلات ميدانية': '🧭', 'برنامج تدريبي': '📘', 'دورات تدريبية': '📘', 'هكاثونات': '💡', 'ملتقيات': '👥' };
+let doneAll = false;
+function renderDoneHome() {
+  const box = $('#doneHome'); if (!box) return;
+  const done = PLAN.filter(e => e.done).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  $('#doneN').textContent = ar(done.length);
+  const list = doneAll ? done : done.slice(0, 6);
+  box.innerHTML = list.map(e => `<article class="card dn"><div class="dn-h"><span class="dn-i" aria-hidden="true">${CLS_ICON[e.cls] || '✨'}</span><span class="dn-d">${esc(planDay(e.date))}</span></div>
+    <h3>${esc(e.t)}</h3><p>${esc(e.desc || e.goal || '')}</p>
+    <div class="pc-tags"><span>${esc(e.cls)}</span>${e.ext ? `<span class="ext">مع ${esc(e.ext)}</span>` : ''}</div></article>`).join('') || '<p class="empty">ما فيه فعاليات منجزة للحين.</p>';
+  const more = $('#doneMore'); more.hidden = done.length <= 6;
+  more.textContent = doneAll ? 'عرض أقل' : 'عرض كل المنجزات (' + ar(done.length) + ')';
+  more.onclick = () => { doneAll = !doneAll; renderDoneHome(); if (!doneAll) $('#doneSec').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+}
 function renderUpHome() {
   const box = $('#upHome'); if (!box) return;
   const next = PLAN.filter(e => planState(e)[0] === 'next').slice(0, 3);
@@ -821,7 +853,7 @@ function renderUpHome() {
 }
 
 const RENDER = {
-  home: () => { renderStats(); renderTweets(); renderHomeAnn(); renderUpHome(); },
+  home: () => { renderStats(); renderTweets(); renderHomeAnn(); renderUpHome(); renderDoneHome(); },
   plan: renderPlan, help: () => {},
   leaders: renderLeaders, committees: renderCommittees, events: renderEvents, profile: renderProfile, admin: renderAdmin,
   points: renderPoints, chat: renderChat,
@@ -1031,4 +1063,7 @@ function bind() {
   let first = true;
   api.onAuth(u => { me = u; paintNav(); if (first) { first = false; route(); } else route(); });
 })();
+
+// تخزين المنصة على الجهاز: تفتح أسرع وتشتغل لو النت ضعيف
+if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }

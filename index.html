@@ -5,27 +5,42 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* تحديث تلقائي: لو فيه نسخة أحدث من الموقع، الجهاز يحمّلها بدل النسخة المحفوظة عنده */
-(function(){var V='5';try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V)return;var k='nb-up-'+t;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.replace(location.pathname+'?v='+t+location.hash);}).catch(function(){})}catch(e){}})();
+(function(){var V='6';try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V)return;var k='nb-up-'+t;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.replace(location.pathname+'?v='+t+location.hash);}).catch(function(){})}catch(e){}})();
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>نادي نبراس | جامعة أم القرى</title>
 <meta name="claude:search" content="منصة نادي طلابي جامعي للتوعية بأضرار التدخين والمخدرات، بالعربية ومن اليمين لليسار. فيها برنامج فعاليات الفصل، صفحة طلب مساعدة بأرقام الاستشارة والبلاغات، اللجان والقادة، والتسجيل والعضوية. تصميم بترولي وذهبي بشعار النادي، أشبه بموقع نادي طلابي أو بوابة أعضاء.">
 <meta name="description" content="منصة نادي نبراس بجامعة أم القرى للتوعية بأضرار التدخين والمخدرات: الفعاليات، البرامج، اللجان، وطلب المساعدة بسرية">
-<link rel="icon" type="image/png" href="assets/img/emblem.png?v=5">
-<link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png?v=5">
+<link rel="canonical" href="https://almuthana-w.github.io/nebras-uqu/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:site_name" content="نادي نبراس">
+<meta property="og:title" content="نادي نبراس | جامعة أم القرى">
+<meta property="og:description" content="توعية بأضرار التدخين والمخدرات، وفعاليات وبرامج على مدار السنة. سجّل في النادي وتابع الفعاليات القادمة.">
+<meta property="og:url" content="https://almuthana-w.github.io/nebras-uqu/">
+<meta property="og:image" content="https://almuthana-w.github.io/nebras-uqu/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="شعار نادي نبراس - جامعة أم القرى">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@NebrasClub_UQU">
+<meta name="twitter:title" content="نادي نبراس | جامعة أم القرى">
+<meta name="twitter:description" content="توعية بأضرار التدخين والمخدرات، وفعاليات وبرامج على مدار السنة.">
+<meta name="twitter:image" content="https://almuthana-w.github.io/nebras-uqu/assets/img/og.jpg">
+<link rel="icon" type="image/png" href="assets/img/emblem.png?v=6">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png?v=6">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="نادي نبراس">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#00676E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="preload" href="assets/fonts/tajawal-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/tajawal-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.min.css?v=6">
 </head>
 <body>
 
 <nav class="nav"><div class="nav-in">
-  <a class="brand" href="#home"><img src="assets/img/symbol-white.png" alt="شعار نادي نبراس"><span class="brand-t"><b>نادي نبراس</b><small>جامعة أم القرى</small></span></a>
+  <a class="brand" href="#home"><img src="assets/img/symbol-white.webp" width="31" height="46" alt="شعار نادي نبراس"><span class="brand-t"><b>نادي نبراس</b><small>جامعة أم القرى</small></span></a>
   <div class="links" id="links">
     <a href="#home" data-p="home">الرئيسية</a>
     <a href="#about" data-p="about">من نحن</a>
@@ -49,7 +64,7 @@
   <div class="hero">
     <div class="hero-in">
       <div class="hero-id">
-        <picture><source srcset="assets/img/logo-white.png" media="(prefers-color-scheme: dark)"><img class="hero-logo" src="assets/img/logo-color.png" alt="جامعة أم القرى — نادي نبراس"></picture>
+        <picture><source srcset="assets/img/logo-white.webp" media="(prefers-color-scheme: dark)"><img class="hero-logo" src="assets/img/logo-color.webp" width="540" height="584" fetchpriority="high" alt="جامعة أم القرى — نادي نبراس"></picture>
         <h1 class="hero-w" id="welcome">أهلًا وسهلًا بكم في منصة نادي نبراس</h1>
         <p class="hero-p">نادي طلابي توعوي بجامعة أم القرى، نبني حصانة فكرية وصحية ضد التدخين والمخدرات.</p>
         <a class="hero-h" href="https://x.com/NebrasClub_UQU" target="_blank" rel="noopener">@NebrasClub_UQU</a>
@@ -85,9 +100,15 @@
     <h2 class="sec-t">القادم في برنامج النادي</h2>
     <div class="up-grid" id="upHome"></div>
     <p style="text-align:center;margin:14px 0 0"><a class="btn ghost" href="#plan">البرنامج كامل</a></p>
-    <div class="stats section" id="statsRow"></div>
+    <div class="stats section" id="statsRow"><div class="stat sk"><i></i><i></i></div><div class="stat sk"><i></i><i></i></div><div class="stat sk"><i></i><i></i></div><div class="stat sk"><i></i><i></i></div></div>
+    <section id="doneSec" class="section">
+      <h2 class="sec-t">من إنجازاتنا <span class="badge" id="doneN"></span></h2>
+      <p class="sec-sub">فعاليات نفّذها النادي هذا العام بالتعاون مع شركائه.</p>
+      <div class="dn-grid" id="doneHome"></div>
+      <p style="text-align:center;margin:14px 0 0"><button type="button" class="btn ghost" id="doneMore" hidden></button></p>
+    </section>
     <h2 class="sec-t">لجان النادي</h2>
-    <div class="ccards" id="comStats"></div>
+    <div class="ccards" id="comStats"><div class="sk sk-card"><i></i><i></i><i></i></div><div class="sk sk-card"><i></i><i></i><i></i></div><div class="sk sk-card"><i></i><i></i><i></i></div><div class="sk sk-card"><i></i><i></i><i></i></div></div>
     <div class="card pad section">
         <h2>إعلانات النادي</h2>
         <ul class="ann" id="annHome"></ul>
@@ -394,8 +415,8 @@
   <symbol id="li" viewBox="0 0 24 24"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11H3v-11Zm6.5 0h3.8v1.5h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.65 4.77 6.1v5.45h-4v-4.83c0-1.15-.02-2.63-1.6-2.63-1.6 0-1.85 1.25-1.85 2.55v4.91h-4v-11Z"/></symbol>
 </svg>
 
-<script src="plan.js?v=5"></script>
-<script src="firebase-config.js?v=5" onerror="window.FIREBASE_CONFIG=null"></script>
-<script src="app.js?v=5"></script>
+<script src="plan.min.js?v=6"></script>
+<script src="firebase-config.js?v=6" onerror="window.FIREBASE_CONFIG=null"></script>
+<script src="app.min.js?v=6"></script>
 </body>
 </html>

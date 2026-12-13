@@ -3,6 +3,15 @@
    PICTURE: شعار نادي نبراس الرسمي
    COLOUR and TYPE: كحلي ليلي #00676E، كهرماني #E0A03A، أبيض؛ Tajawal
    LAYOUT: صفحات بتنقّل علوي، أعمدة مرنة تنطوي على الجوال */
+@font-face{font-family:"Tajawal";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/tajawal-arabic-400-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}
+@font-face{font-family:"Tajawal";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/tajawal-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Tajawal";font-style:normal;font-weight:500;font-display:swap;src:url(assets/fonts/tajawal-arabic-500-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}
+@font-face{font-family:"Tajawal";font-style:normal;font-weight:500;font-display:swap;src:url(assets/fonts/tajawal-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Tajawal";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/tajawal-arabic-700-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}
+@font-face{font-family:"Tajawal";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/tajawal-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Tajawal";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/tajawal-arabic-800-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}
+@font-face{font-family:"Tajawal";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/tajawal-latin-800-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
 :root{color-scheme:light dark;
 --bg:light-dark(#FFFFFF,#03252F);--panel:light-dark(#FFFFFF,#08424D);--ink:light-dark(#03252F,#F4F4F4);
 --muted:light-dark(#767070,#c9d4d4);--teal:light-dark(#00676E,#F5EDE2);--petrol:#00676E;--deep:#03252F;--gold:#B08B44;
@@ -511,3 +520,27 @@ body.noscroll{overflow:hidden}
 .pc-tags .ext{background:#F6EEDD;color:#7A5A1E}
 .pc details{margin-top:8px}.pc summary{cursor:pointer;color:var(--teal);font-weight:700;font-size:14.5px}.pc details p{margin:6px 0 0;font-size:15px}
 @media(max-width:560px){.pc{gap:12px;padding:14px}.pc-d{width:54px}.pc-t{flex-direction:column}}
+
+/* ===== معرض المنجزات ===== */
+.sec-sub{margin:-8px 0 14px;color:var(--muted)}
+.dn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.dn{padding:16px 18px;display:flex;flex-direction:column;gap:6px;border-top:3px solid var(--gold,#B08B44);transition:transform .2s ease,box-shadow .2s ease}
+.dn:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(3,37,47,.12)}
+.dn-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dn-i{font-size:22px;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:color-mix(in srgb,var(--teal) 12%,transparent)}
+.dn-d{font-size:13.5px;color:var(--muted)}
+.dn h3{margin:4px 0 0;font-size:18px;line-height:1.45}
+.dn p{margin:0;color:var(--muted);font-size:15px;line-height:1.7;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.dn .pc-tags{margin-top:auto;padding-top:6px}
+
+/* ===== هيكل التحميل ===== */
+.sk-wrap{display:grid;gap:12px}
+.sk{position:relative;overflow:hidden;border-radius:16px;background:var(--panel);border:1px solid var(--line);padding:16px;display:grid;gap:10px}
+.sk i{display:block;height:12px;border-radius:8px;background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.sk i:first-child{height:16px;width:55%}.sk i:nth-child(2){width:90%}.sk i:nth-child(3){width:70%}
+.stat.sk{justify-items:center}.stat.sk i:first-child{height:30px;width:40%}.stat.sk i:nth-child(2){width:60%}
+.sk-person{grid-template-columns:56px 1fr;align-items:center}.sk-person i:first-child{width:56px;height:56px;border-radius:50%;grid-row:span 2}
+.sk-msg{width:min(80%,420px)}.sk-msg:nth-child(even){margin-inline-start:auto}
+.sk:after{content:"";position:absolute;inset:0;transform:translateX(100%);background:linear-gradient(90deg,transparent,color-mix(in srgb,#fff 35%,transparent),transparent);animation:sk 1.3s infinite}
+@keyframes sk{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.sk:after{animation:none}.dn{transition:none}}
