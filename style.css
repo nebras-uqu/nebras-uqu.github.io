@@ -699,3 +699,5 @@ footer{background:var(--night)!important;position:relative;overflow:hidden}
 footer:before{content:"";position:absolute;inset:0;background:radial-gradient(500px 200px at 85% 0,rgb(233 180 90/.18),transparent 70%);pointer-events:none}
 .tw-sec .tw-card{background:var(--panel)!important;border:1px solid color-mix(in srgb,var(--line) 70%,transparent)!important;color:var(--ink)!important;box-shadow:var(--sh);border-radius:var(--r)!important}
 .tw-sec .tw-card h2{color:var(--ink)!important}
+.dn-x{align-self:flex-start;margin-top:4px;font-size:14px;font-weight:700;color:var(--teal);text-decoration:none;padding:4px 12px;border-radius:999px;background:color-mix(in srgb,var(--teal) 9%,transparent)}
+.dn-x:hover{background:color-mix(in srgb,var(--teal) 16%,transparent)}

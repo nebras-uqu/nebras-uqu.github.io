@@ -850,7 +850,7 @@ function planCard(e) {
     <div class="pc-b"><div class="pc-t"><h3>${esc(e.t)}</h3><span class="st ${k}">${s}</span></div>
     <p class="pc-m">${[e.date && planDay(e.date), e.time, e.place].filter(Boolean).map(esc).join(' · ')}</p>
     <div class="pc-tags">${e.aud === 'f' ? '<span class="aud f">للطالبات</span>' : e.aud === 'all' ? '<span class="aud">مشتركة: طلاب وطالبات</span>' : ''}<span>${esc(e.cls)}</span><span>${esc(e.field)}</span>${e.ext ? `<span class="ext">بالتعاون مع ${esc(e.ext)}</span>` : ''}</div>
-    <details><summary>التفاصيل</summary><p>${esc(e.desc)}</p><p class="muted"><b>الهدف:</b> ${esc(e.goal)}</p></details></div></article>`;
+    <details><summary>التفاصيل</summary><p>${esc(e.desc)}</p><p class="muted"><b>الهدف:</b> ${esc(e.goal)}</p>${e.x ? `<p><a href="${esc(e.x)}" target="_blank" rel="noopener">التغطية على X ↗</a></p>` : ''}</details></div></article>`;
 }
 function renderPlan() {
   if (!planTerm) { const t = todayISO(); planTerm = t < '2027-01-17' ? 'الثاني' : t < '2027-06-27' ? 'الثاني' : 'الصيفي'; }
@@ -873,7 +873,7 @@ function renderDoneHome() {
   const list = doneAll ? done : done.slice(0, 6);
   box.innerHTML = list.map(e => `<article class="card dn"><div class="dn-h"><span class="dn-i" aria-hidden="true">${CLS_ICON[e.cls] || '✨'}</span><span class="dn-d">${esc(planDay(e.date))}</span></div>
     <h3>${esc(e.t)}</h3><p>${esc(e.desc || e.goal || '')}</p>
-    <div class="pc-tags"><span>${esc(e.cls)}</span>${e.ext ? `<span class="ext">مع ${esc(e.ext)}</span>` : ''}</div></article>`).join('') || '<p class="empty">ما فيه فعاليات منجزة للحين.</p>';
+    <div class="pc-tags"><span>${esc(e.cls)}</span>${e.ext ? `<span class="ext">مع ${esc(e.ext)}</span>` : ''}</div>${e.x ? `<a class="dn-x" href="${esc(e.x)}" target="_blank" rel="noopener">شاهد التغطية على X ↗</a>` : ''}</article>`).join('') || '<p class="empty">ما فيه فعاليات منجزة للحين.</p>';
   const more = $('#doneMore'); more.hidden = done.length <= 6;
   more.textContent = doneAll ? 'عرض أقل' : 'عرض كل المنجزات (' + ar(done.length) + ')';
   more.onclick = () => { doneAll = !doneAll; renderDoneHome(); if (!doneAll) $('#doneSec').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
