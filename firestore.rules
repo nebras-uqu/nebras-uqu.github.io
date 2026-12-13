@@ -1,0 +1,68 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function meDoc() { return get(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function hasMe() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function me() { return meDoc().data; }
+    function approved() { return hasMe() && me().approved == true; }
+    function isAdmin() { return approved() && me().role in ['president', 'vp']; }
+    function isLead() { return approved() && me().role in ['president', 'vp', 'leader', 'deputy']; }
+    function pointsAll() { return isAdmin() || (approved() && me().committee == 'hr' && me().role in ['leader', 'deputy']); }
+    function pointsTeam() { return pointsAll() || (approved() && me().get('pointsFor', '') != ''); }
+
+    // الأعضاء
+    match /users/{uid} {
+      allow read: if resource.data.public == true || (signedIn() && request.auth.uid == uid) || approved();
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.public == false
+        && request.resource.data.get('pointsFor', '') == ''
+        && (request.resource.data.approved == false
+            || request.resource.data.role in ['member', 'beneficiary']);
+      allow update: if isAdmin()
+        || (signedIn() && request.auth.uid == uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'x', 'linkedin', 'college', 'major']))
+        || (pointsAll() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pointsFor']));
+      allow delete: if isAdmin();
+    }
+
+    // الأعداد
+    match /stats/{id} {
+      allow read: if true;
+      allow write: if signedIn();
+    }
+
+    // الإعلانات والتغريدات
+    match /announcements/{id} {
+      allow read: if true;
+      allow create, delete: if isLead();
+    }
+    match /tweets/{id} {
+      allow read: if true;
+      allow create, delete: if isLead();
+    }
+
+    // الفعاليات
+    match /events/{id} {
+      allow read: if true;
+      allow create, delete: if isLead();
+      allow update: if isLead()
+        || (approved() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['attendees', 'volunteers']));
+    }
+
+    // المحادثة
+    match /chat/{id} {
+      allow read: if approved();
+      allow create: if approved() && request.resource.data.uid == request.auth.uid;
+      allow delete: if isAdmin() || (approved() && resource.data.get('uid', '') == request.auth.uid);
+    }
+
+    // النقاط
+    match /points/{id} {
+      allow read: if approved();
+      allow create: if pointsTeam();
+      allow delete: if pointsTeam();
+    }
+  }
+}
