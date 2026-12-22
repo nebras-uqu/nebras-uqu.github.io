@@ -505,16 +505,25 @@ function patrolsHtml(users, members) {
   }).join('')}</div></div>`;
   return `<div class="patrols">${grp('m', 'أرهط الطلاب')}${grp('f', 'أرهط الطالبات')}</div>`;
 }
-async function renderLeaders() {
-  const box = $('#leadersBox'); box.innerHTML = skel(4, 'sk-person');
-  const all = (await api.publicLeaders().catch(() => [])).sort((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role]);
-  const pres = all.filter(u => ADMIN.includes(u.role));
+// الهيكل التنظيمي المعتمد للنادي (يعدَّل هنا). القسم بدون اسم يظهر «شاغر».
+const ORG = {
+  presidency: [['رئيسة النادي', 'أصايل العتيبي'], ['النائب الأول', 'غلا العتيبي'], ['النائب الثاني', 'المثنى إسماعيل وتره']],
+  committees: [
+    { id: 'pr', head: ['رئيس اللجنة', 'عبدالرحمن العمودي'], sections: [['قسم الإعلام', ''], ['قسم الرعايات والشراكات', 'أثير علي'], ['قسم الخدمة المجتمعية', '']] },
+    { id: 'quality', head: ['رئيسة اللجنة', 'شذى'], sections: [['قسم الجودة الأكاديمية والأنشطة اللاصفية', 'حسناء الفهمي'], ['قسم الصحة النفسية والاجتماعية', 'روان الذيابي'], ['قسم المواطنة والانتماء', 'محمد العتيبي']] },
+    { id: 'hr', head: ['رئيسة اللجنة', 'بسمة الزهراني'], sections: [['قسم القبول والتسجيل والعضوية', ''], ['قسم التقارير والشهادات والسجلات الإدارية', ''], ['قسم التطوير والتدريب', 'بيان الهذلي']] },
+    { id: 'comp', head: ['رئيس اللجنة', 'أصيل'], sections: [['قسم التخطيط والتنظيم', ''], ['قسم إدارة المشاركة', 'حسناء الفهمي'], ['قسم التنسيق والتجهيز', 'أثير علي'], ['قسم التقييم والتوثيق', '']] },
+  ],
+};
+const orgRow = ([role, name], cls = '') => `<li class="org-r ${cls}"><span class="org-role">${esc(role)}</span><span class="org-name ${name ? '' : 'vacant'}">${name ? esc(name) : 'شاغر'}</span></li>`;
+function renderLeaders() {
+  const box = $('#leadersBox');
+  const vac = ORG.committees.reduce((n, c) => n + c.sections.filter(s => !s[1]).length, 0);
   let html = `<h3 class="group-t">المستشارون</h3><div class="people p3">${STAFF.map(staffCard).join('')}</div>`;
-  html += `<h3 class="group-t">رئاسة النادي <span class="muted" style="font-size:14px;font-weight:500">رئيس و${LIMITS.vp} نواب</span></h3><div class="people">${pres.map(personCard).join('') || '<p class="empty">لم تُعتمد الرئاسة بعد.</p>'}</div>`;
-  for (const c of COMMITTEES) {
-    const ms = all.filter(u => u.committee === c.id && ['leader', 'deputy'].includes(u.role));
-    html += `<h3 class="group-t">${esc(c.name)}</h3><div class="people">${ms.map(personCard).join('') || '<p class="empty">لم يُعتمد رئيس اللجنة ونائبه بعد.</p>'}</div>`;
-  }
+  html += `<div class="org-pres card"><h3>رئاسة النادي</h3><ul class="org-list org-trio">${ORG.presidency.map(r => orgRow(r, 'lead')).join('')}</ul></div>`;
+  html += `<div class="org-grid">${ORG.committees.map(c => `<div class="card org-c"><h3>${esc(cname(c.id))}</h3>
+    <ul class="org-list">${orgRow(c.head, 'lead')}${c.sections.map(r => orgRow(r)).join('')}</ul></div>`).join('')}</div>`;
+  if (vac) html += `<p class="org-note">فيه ${ar(vac)} أقسام شاغرة حاليًا. مهتم تنضم لأحدها؟ <a href="#join">سجّل في النادي</a> وتواصل مع رئيس اللجنة.</p>`;
   box.innerHTML = html;
 }
 
