@@ -17,17 +17,17 @@ const LIMITS = { president: 1, vp: 3, leader: 2, deputy: 2, patrol_leader: 1 };
 const PATROLS = [];
 const pname = id => PATROLS.find(p => p.id === id)?.name || '';
 const COLLEGES = ['كلية الحاسبات', 'كلية الهندسة والعمارة الإسلامية', 'كلية العلوم التطبيقية', 'كلية الطب', 'كلية طب الأسنان', 'كلية الصيدلة', 'كلية العلوم الطبية التطبيقية', 'كلية التمريض', 'كلية الصحة العامة والمعلوماتية الصحية', 'كلية إدارة الأعمال', 'كلية الشريعة والدراسات الإسلامية', 'كلية الدعوة وأصول الدين', 'كلية اللغة العربية وآدابها', 'كلية التربية', 'كلية العلوم الاجتماعية'];
-const ROLES = { president: 'رئيس النادي', vp: 'نائب الرئيس', leader: 'رئيس لجنة', deputy: 'نائب رئيس لجنة', patrol_leader: 'قائد رهط', member: 'عضو', beneficiary: 'مستفيد' };
-const SIGNUP_ROLES = ['member', 'beneficiary', 'deputy', 'leader', 'vp'];
+const ROLES = { president: 'رئيس النادي', vp: 'نائب الرئيس', leader: 'رئيس لجنة', deputy: 'نائب رئيس لجنة', section: 'رئيس قسم', patrol_leader: 'قائد رهط', member: 'عضو', beneficiary: 'مستفيد' };
+const SIGNUP_ROLES = ['member', 'beneficiary', 'section', 'deputy', 'leader', 'vp'];
 const NO_COMMITTEE = ['president', 'vp', 'beneficiary', 'patrol_leader'];
 const AUTO_APPROVED = ['member', 'beneficiary'];
 const LEAD = ['president', 'vp', 'leader', 'deputy', 'patrol_leader'];
 const ADMIN = ['president', 'vp'];
 const GENDERS = { m: 'طالب', f: 'طالبة' };
-const ROLES_F = { president: 'رئيسة النادي', vp: 'نائبة الرئيس', leader: 'رئيسة لجنة', deputy: 'نائبة رئيس لجنة', patrol_leader: 'قائدة رهط', member: 'عضوة', beneficiary: 'مستفيدة' };
-const roleName = u => (u.gender === 'f' ? ROLES_F : ROLES)[u.role] || '';
+const ROLES_F = { president: 'رئيسة النادي', vp: 'نائبة الرئيس', leader: 'رئيسة لجنة', deputy: 'نائبة رئيس لجنة', section: 'رئيسة قسم', patrol_leader: 'قائدة رهط', member: 'عضوة', beneficiary: 'مستفيدة' };
+const roleName = u => ((u.gender === 'f' ? ROLES_F : ROLES)[u.role] || '') + (u.role === 'section' && u.section ? ' «' + u.section.replace(/^قسم\s*/, '') + '»' : '');
 const GROUPS = { m: 'الطلاب', f: 'الطالبات' };
-const ROLE_ORDER = { president: 0, vp: 1, leader: 2, deputy: 3, patrol_leader: 4, member: 5, beneficiary: 6 };
+const ROLE_ORDER = { president: 0, vp: 1, leader: 2, deputy: 3, section: 3.5, patrol_leader: 4, member: 5, beneficiary: 6 };
 
 // ===================== أدوات =====================
 const $ = s => document.querySelector(s);
@@ -908,7 +908,7 @@ function bind() {
   $('#tabUp').onclick = () => tab(true); $('#tabIn').onclick = () => tab(false);
 
   // ===== التسجيل على خطوتين: نوع الانضمام ← البيانات =====
-  const LEAD_SIGNUP = ['vp', 'leader', 'deputy'];
+  const LEAD_SIGNUP = ['vp', 'leader', 'deputy', 'section'];
   const KIND_TXT = { member: '🏮 عضو', beneficiary: '🤝 مستفيد', lead: '⭐ منصب إداري' };
   const upF = $('#upForm');
   $('#upRole').innerHTML = LEAD_SIGNUP.map(r => `<option value="${r}">${ROLES[r]}</option>`).join('');
@@ -918,6 +918,10 @@ function bind() {
     const r = upRole(), no = NO_COMMITTEE.includes(r), g = upF.gender.value || 'm', k = $('#upKind').value;
     $('#upRoleWrap').hidden = k !== 'lead';
     $('#upComWrap').hidden = no; $('#upCom').required = !no;
+    const isSec = r === 'section', keepS = $('#upSec').value, secs = (ORG.committees.find(c => c.id === $('#upCom').value)?.sections || []).map(x => x[0]);
+    $('#upSecWrap').hidden = !isSec; $('#upSec').required = isSec;
+    $('#upSec').innerHTML = '<option value="">' + ($('#upCom').value ? 'اختر القسم' : 'اختر اللجنة أول') + '</option>' + secs.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+    if (secs.includes(keepS)) $('#upSec').value = keepS;
     const showP = r === 'member' || r === 'patrol_leader', keep = $('#upPatrol').value;
     $('#upPatrolWrap').hidden = !showP || !PATROLS.length; $('#upPatrol').required = r === 'patrol_leader';
     $('#upPatrolLbl').textContent = r === 'patrol_leader' ? 'الرهط' : 'الرهط (اختياري)';
@@ -935,7 +939,7 @@ function bind() {
   upF.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => upStep(2, b.dataset.kind));
   $('#upBack').onclick = () => upStep(1);
   upF.addEventListener('change', e => { if (e.target.name === 'gender') syncCom(); });
-  $('#upRole').onchange = syncCom;
+  $('#upRole').onchange = syncCom; $('#upCom').onchange = syncCom;
 
   const showDone = (role, approved) => {
     const f = (upF.gender?.value || me?.gender) === 'f';
@@ -956,7 +960,8 @@ function bind() {
     const college = getCollege(f); if (!college) return err.textContent = 'اختر كليتك أو اكتب اسمها.';
     if (!NO_COMMITTEE.includes(role) && !f.committee.value) return err.textContent = 'اختر لجنتك.';
     if (role === 'patrol_leader' && !f.patrol.value) return err.textContent = 'اختر الرهط.';
-    const profile = { name: f.name.value.trim(), gender: f.gender.value, college, role, committee: NO_COMMITTEE.includes(role) ? '' : f.committee.value, patrol: (role === 'member' || role === 'patrol_leader') ? f.patrol.value : '', x: '', linkedin: '', major: f.major.value.trim(), approved: AUTO_APPROVED.includes(role), public: false, createdAt: Date.now() };
+    if (role === 'section' && !f.section.value) return err.textContent = 'اختر القسم.';
+    const profile = { name: f.name.value.trim(), gender: f.gender.value, college, role, committee: NO_COMMITTEE.includes(role) ? '' : f.committee.value, patrol: (role === 'member' || role === 'patrol_leader') ? f.patrol.value : '', section: role === 'section' ? f.section.value : '', x: '', linkedin: '', major: f.major.value.trim(), approved: AUTO_APPROVED.includes(role), public: false, createdAt: Date.now() };
     busy($('#upSubmit'), async () => {
       try {
         if (f.dataset.complete) await api.completeProfile(profile);
