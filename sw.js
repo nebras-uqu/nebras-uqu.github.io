@@ -2,7 +2,7 @@
    الصفحة نفسها: من الشبكة أولًا (عشان التحديثات توصل فورًا) ولو النت مقطوع نعرض المحفوظة.
    الملفات اللي معها ?v= : من الذاكرة مباشرة، لأن رقم الإصدار يتغيّر مع كل تحديث.
    الإصدار يتحدّث تلقائيًا مع version.txt عبر build.sh */
-const VERSION = '12';
+const VERSION = '13';
 const CACHE = 'nebras-v' + VERSION;
 const SHELL = [
   './', 'index.html?v=' + VERSION,
