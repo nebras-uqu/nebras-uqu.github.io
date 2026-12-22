@@ -720,3 +720,8 @@ footer:before{content:"";position:absolute;inset:0;background:radial-gradient(50
 .org-r.lead .org-role{color:var(--teal);font-weight:700}
 .org-name.vacant{font-weight:500;color:var(--muted);font-size:13.5px;padding:2px 10px;border:1px dashed var(--line);border-radius:999px}
 .org-note{margin:18px 0 0;text-align:center;color:var(--muted);font-size:15px}
+
+.preq-fix{margin:8px 0;border:1px dashed var(--line,#cfd8dc);border-radius:12px;padding:6px 10px}
+.preq-fix summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--brand,#0b5563)}
+.preq-fix[open] summary{margin-bottom:8px}
+.preq-fix label,.medit label[data-secw]{display:flex;flex-direction:column;gap:4px;font-size:14px}

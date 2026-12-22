@@ -718,6 +718,21 @@ function seatsFull(u, role, committee) {
   return taken >= LIMITS[role] ? `اكتمل العدد: ${ROLES[role]} ${ADMIN.includes(role) ? '' : 'في ' + (role === 'patrol_leader' ? pname(u.patrol) : cname(committee))} — الحد ${ar(LIMITS[role])}` : '';
 }
 let adTab = 'req', openMem = null;
+const secList = c => (ORG.committees.find(x => x.id === c)?.sections || []).map(x => x[0]);
+const secOpts = (c, v) => '<option value="">' + (c ? 'اختر القسم' : 'اختر اللجنة أول') + '</option>' + secList(c).map(n => `<option value="${esc(n)}" ${n === v ? 'selected' : ''}>${esc(n)}</option>`).join('');
+const roleOptsA = r => Object.entries(ROLES).filter(([k]) => k !== 'patrol_leader' && (k !== 'president' || me.role === 'president' || r === 'president')).map(([k, v]) => `<option value="${k}" ${k === r ? 'selected' : ''}>${v}</option>`).join('');
+const comOptsA = c => `<option value="">بدون لجنة</option>` + COMMITTEES.map(x => `<option value="${x.id}" ${x.id === c ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
+const roleEditor = u => `<div class="row2"><label>المنصب<select data-f="role">${roleOptsA(u.role)}</select></label><label ${NO_COMMITTEE.includes(u.role) ? 'hidden' : ''}>اللجنة<select data-f="committee">${comOptsA(u.committee)}</select></label></div>
+  <label data-secw ${u.role === 'section' ? '' : 'hidden'}>القسم<select data-f="section">${secOpts(u.committee, u.section)}</select></label>`;
+// يقرأ المنصب من الصندوق ويتحقق
+function readRole(box, u) {
+  const role = box.querySelector('[data-f=role]').value, committee = NO_COMMITTEE.includes(role) ? '' : box.querySelector('[data-f=committee]').value;
+  const section = role === 'section' ? box.querySelector('[data-f=section]').value : '';
+  if (!NO_COMMITTEE.includes(role) && !committee) return { err: 'اختر اللجنة' };
+  if (role === 'section' && !section) return { err: 'اختر القسم' };
+  const full = seatsFull(u, role, committee); if (full && (role !== u.role || committee !== u.committee || !u.approved)) return { err: full };
+  return { role, committee, section, public: LEAD.includes(role) || role === 'section' };
+}
 async function renderAdmin() {
   if (!isAdmin(me)) return;
   try { allCache = await api.users(); } catch (e) { toast(errMsg(e), true); return; }
@@ -733,8 +748,9 @@ async function renderAdmin() {
       <div class="preq-h"><strong>${esc(u.name)}</strong><span class="badge">${GENDERS[u.gender || 'm']}</span></div>
       <div class="want">يطلب منصب: <b>${esc(roleName(u))}</b>${u.committee ? ' — ' + esc(cname(u.committee)) : ''}${u.patrol ? ' — ' + esc(pname(u.patrol)) : ''}</div>
       ${seat(u)}
+      <details class="preq-fix"><summary>✏️ مو في مكانه؟ حوّله لمنصب أو لجنة أو قسم ثاني</summary>${roleEditor(u)}</details>
       <div class="meta">${[u.college, u.major, u.email].filter(Boolean).map(esc).join(' · ')}${u.createdAt ? ' · ' + fmtDate(u.createdAt) : ''}</div>
-      <div class="acts"><button class="btn sm gold" data-approve="${esc(u.uid)}">✔ اعتماد المنصب</button><button class="btn sm ghost" data-demote="${esc(u.uid)}">اعتماده كعضو فقط</button><button class="btn sm del" data-reject="${esc(u.uid)}">رفض وحذف</button></div></div>`).join('')
+      <div class="acts"><button class="btn sm gold" data-approve="${esc(u.uid)}">✔ اعتماد</button><button class="btn sm ghost" data-demote="${esc(u.uid)}">اعتماده كعضو فقط</button><button class="btn sm del" data-reject="${esc(u.uid)}">رفض وحذف</button></div></div>`).join('')
     : '<p class="empty">ما فيه طلبات جديدة 👌</p>';
   paintAll(); paintRecs(); syncStats(allCache); adShow(adTab);
 }
@@ -830,7 +846,7 @@ function paintAll() {
         <span class="nm">${esc(u.name)}</span><span class="badge ${LEAD.includes(u.role) ? 'lead' : ''}">${esc(roleName(u))}</span>${u.committee ? `<span class="badge">${esc(cname(u.committee))}</span>` : ''}${u.patrol ? `<span class="badge">${esc(pname(u.patrol))}</span>` : ''}${u.pointsFor ? `<span class="badge wait">🏆 يسجّل ${esc(cname(u.pointsFor))}</span>` : ''}<span class="chev">⌄</span></button>
       ${open ? `<div class="medit">${locked ? `<p class="muted">${self ? 'هذا حسابك، تعدّل بياناتك من «حسابي».' : 'ما تقدر تعدّل حساب رئيس النادي.'}</p>` : `
         <p class="muted" style="margin:0;font-size:14px">${GENDERS[u.gender || 'm']} · ${[u.college, u.major, u.email].filter(Boolean).map(esc).join(' · ')}</p>
-        <div class="row2"><label>الدور<select data-f="role">${roleOpts(u.role)}</select></label><label>اللجنة<select data-f="committee">${comOpts(u.committee)}</select></label></div>
+        ${roleEditor(u)}
         <div class="acts"><button class="btn sm" data-save="${esc(u.uid)}">حفظ التعديل</button><button class="btn sm del" data-reject="${esc(u.uid)}">حذف الحساب</button></div>`}</div>` : ''}</li>`;
   }).join('') || '<li class="empty">ما فيه نتائج.</li>';
 }
@@ -1030,19 +1046,23 @@ function bind() {
       else if (d.delChat) { b.disabled = true; await api.deleteChat(d.delChat); }
       else if (d.delTw) { b.disabled = true; await api.deleteTweet(d.delTw); renderTweets(); toast('تم الحذف'); }
       else if (d.delAnn) { b.disabled = true; await api.deleteAnnouncement(d.delAnn); RENDER[current]?.(); toast('تم الحذف'); }
-      else if (d.approve) { const u = allCache.find(x => x.uid === d.approve); const full = seatsFull(u, u.role, u.committee); if (full) return toast(full, true); b.disabled = true; await api.updateUser(d.approve, { approved: true, public: LEAD.includes(u.role) }); toast('تم اعتماد ' + u.name); renderAdmin(); }
-      else if (d.demote) { b.disabled = true; await api.updateUser(d.demote, { approved: true, role: 'member', public: false }); toast('تم اعتماده كعضو'); renderAdmin(); }
+      else if (d.approve) { const u = allCache.find(x => x.uid === d.approve); const r = readRole(b.closest('.preq'), u); if (r.err) return toast(r.err, true); b.disabled = true; await api.updateUser(d.approve, { approved: true, ...r }); const moved = r.role !== u.role || r.committee !== (u.committee || '') || r.section !== (u.section || ''); toast((moved ? 'تم تحويل واعتماد ' : 'تم اعتماد ') + u.name + ' — ' + roleName({ ...u, ...r })); renderAdmin(); }
+      else if (d.demote) { b.disabled = true; await api.updateUser(d.demote, { approved: true, role: 'member', section: '', public: false }); toast('تم اعتماده كعضو'); renderAdmin(); }
       else if (d.reject) { if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'متأكد؟'; return; } b.disabled = true; await api.deleteUser(d.reject); toast('تم الحذف'); renderAdmin(); }
       else if (d.save) {
-        const box = b.closest('.mitem'), role = box.querySelector('[data-f=role]').value, committee = box.querySelector('[data-f=committee]').value;
-        const u = allCache.find(x => x.uid === d.save);
-        const full = seatsFull(u, role, committee); if (full && (role !== u.role || committee !== u.committee)) return toast(full, true);
-        if (!NO_COMMITTEE.includes(role) && !committee) return toast('اختر اللجنة', true);
-        b.disabled = true; await api.updateUser(d.save, { role, committee: NO_COMMITTEE.includes(role) ? '' : committee, public: LEAD.includes(role) }); toast('تم حفظ تعديل ' + u.name); openMem = null; renderAdmin();
+        const u = allCache.find(x => x.uid === d.save), r = readRole(b.closest('.mitem'), u); if (r.err) return toast(r.err, true);
+        b.disabled = true; await api.updateUser(d.save, r); toast('تم حفظ تعديل ' + u.name); openMem = null; renderAdmin();
       }
     } catch (e2) { b.disabled = false; toast(errMsg(e2), true); }
   });
 
+  document.addEventListener('change', e => {
+    const t = e.target; if (!t.matches?.('[data-f=role],[data-f=committee]')) return;
+    const box = t.closest('.preq,.mitem'); if (!box) return;
+    const role = box.querySelector('[data-f=role]').value, com = box.querySelector('[data-f=committee]'), sw = box.querySelector('[data-secw]'), ss = box.querySelector('[data-f=section]');
+    com.closest('label').hidden = NO_COMMITTEE.includes(role);
+    sw.hidden = role !== 'section'; const keep = ss.value; ss.innerHTML = secOpts(com.value, keep);
+  });
   $('#search').oninput = paintAll;
   $('#fCom').innerHTML = '<option value="">كل اللجان</option>' + COMMITTEES.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('') + '<option value="_none">بدون لجنة</option><option value="_ben">المستفيدون</option>';
   $('#fCom').onchange = paintAll; $('#fG').onchange = paintAll;
