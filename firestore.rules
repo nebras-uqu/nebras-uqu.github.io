@@ -88,5 +88,20 @@ service cloud.firestore {
       allow create: if pointsTeam();
       allow delete: if pointsTeam();
     }
+    // مهام الفعاليات: يضيفها ويحذفها القادة، ويعلّم «تمّت» الرئاسة أو قائد اللجنة/نائبه أو رئيس القسم المعني
+    match /tasks/{id} {
+      allow read: if approved();
+      allow create: if isLead()
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 140
+        && request.resource.data.eid is string && request.resource.data.committee is string && request.resource.data.due is string
+        && request.resource.data.done == false;
+      allow delete: if isLead();
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['done', 'doneBy', 'doneByName', 'doneAt'])
+        && request.resource.data.done is bool
+        && (isAdmin()
+            || (approved() && me().committee == resource.data.committee
+                && (me().role in ['leader', 'deputy']
+                    || (me().role == 'section' && (resource.data.section == '' || me().get('section', '') == resource.data.section)))));
+    }
   }
 }
