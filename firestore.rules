@@ -17,21 +17,21 @@ service cloud.firestore {
       allow read: if resource.data.public == true || (signedIn() && request.auth.uid == uid) || approved();
       allow create: if signedIn() && request.auth.uid == uid
         && request.resource.data.name is string && request.resource.data.name.size() > 1 && request.resource.data.name.size() <= 80
-        && request.resource.data.role in ['vp', 'leader', 'deputy', 'section', 'member', 'beneficiary']
+        && request.resource.data.role in ['leader', 'deputy', 'section', 'member', 'beneficiary']
         && request.resource.data.public == false
         && request.resource.data.get('pointsFor', '') == ''
         && (request.resource.data.approved == false
             || request.resource.data.role in ['member', 'beneficiary']);
-      // منصب رئيس النادي مقفل: ما يعطيه ولا يعدّل صاحبته إلا الرئيس نفسه
+      // الرئاسة مقفلة: منصب الرئيس والنواب ما يعطيه ولا يعدّل أصحابه إلا رئيس النادي
       allow update: if (isAdmin()
             && (me().role == 'president'
-                || (resource.data.role != 'president' && request.resource.data.role != 'president')))
+                || (!(resource.data.role in ['president', 'vp']) && !(request.resource.data.role in ['president', 'vp']))))
         || (signedIn() && request.auth.uid == uid
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'x', 'linkedin', 'college', 'major'])
             && request.resource.data.name is string && request.resource.data.name.size() > 1 && request.resource.data.name.size() <= 80)
         || (pointsAll() && (resource.data.role != 'president' || me().role == 'president')
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pointsFor']));
-      allow delete: if isAdmin() && (resource.data.role != 'president' || me().role == 'president');
+      allow delete: if isAdmin() && (!(resource.data.role in ['president', 'vp']) || me().role == 'president');
     }
 
     // الأعداد

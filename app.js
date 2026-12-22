@@ -12,13 +12,13 @@ const COMMITTEES = [
   { id: 'hr',      name: 'لجنة الموارد البشرية' },
 ];
 // الهيكل: رئيس النادي + 3 نواب، ولكل لجنة رئيسان ونائبان (طلاب وطالبات معًا)
-const LIMITS = { president: 1, vp: 3, leader: 2, deputy: 2, patrol_leader: 1 };
+const LIMITS = { president: 1, vp: 2, leader: 2, deputy: 2, patrol_leader: 1 };
 // نبراس ما عنده أرهط، القائمة فاضية
 const PATROLS = [];
 const pname = id => PATROLS.find(p => p.id === id)?.name || '';
 const COLLEGES = ['كلية الحاسبات', 'كلية الهندسة والعمارة الإسلامية', 'كلية العلوم التطبيقية', 'كلية الطب', 'كلية طب الأسنان', 'كلية الصيدلة', 'كلية العلوم الطبية التطبيقية', 'كلية التمريض', 'كلية الصحة العامة والمعلوماتية الصحية', 'كلية إدارة الأعمال', 'كلية الشريعة والدراسات الإسلامية', 'كلية الدعوة وأصول الدين', 'كلية اللغة العربية وآدابها', 'كلية التربية', 'كلية العلوم الاجتماعية'];
 const ROLES = { president: 'رئيس النادي', vp: 'نائب الرئيس', leader: 'رئيس لجنة', deputy: 'نائب رئيس لجنة', section: 'رئيس قسم', patrol_leader: 'قائد رهط', member: 'عضو', beneficiary: 'مستفيد' };
-const SIGNUP_ROLES = ['member', 'beneficiary', 'section', 'deputy', 'leader', 'vp'];
+const SIGNUP_ROLES = ['member', 'beneficiary', 'section', 'deputy', 'leader'];
 const NO_COMMITTEE = ['president', 'vp', 'beneficiary', 'patrol_leader'];
 const AUTO_APPROVED = ['member', 'beneficiary'];
 const LEAD = ['president', 'vp', 'leader', 'deputy', 'patrol_leader'];
@@ -720,7 +720,7 @@ function seatsFull(u, role, committee) {
 let adTab = 'req', openMem = null;
 const secList = c => (ORG.committees.find(x => x.id === c)?.sections || []).map(x => x[0]);
 const secOpts = (c, v) => '<option value="">' + (c ? 'اختر القسم' : 'اختر اللجنة أول') + '</option>' + secList(c).map(n => `<option value="${esc(n)}" ${n === v ? 'selected' : ''}>${esc(n)}</option>`).join('');
-const roleOptsA = r => Object.entries(ROLES).filter(([k]) => k !== 'patrol_leader' && (k !== 'president' || me.role === 'president' || r === 'president')).map(([k, v]) => `<option value="${k}" ${k === r ? 'selected' : ''}>${v}</option>`).join('');
+const roleOptsA = r => Object.entries(ROLES).filter(([k]) => k !== 'patrol_leader' && (!ADMIN.includes(k) || me.role === 'president' || r === k)).map(([k, v]) => `<option value="${k}" ${k === r ? 'selected' : ''}>${v}</option>`).join('');
 const comOptsA = c => `<option value="">بدون لجنة</option>` + COMMITTEES.map(x => `<option value="${x.id}" ${x.id === c ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
 const roleEditor = u => `<div class="row2"><label>المنصب<select data-f="role">${roleOptsA(u.role)}</select></label><label ${NO_COMMITTEE.includes(u.role) ? 'hidden' : ''}>اللجنة<select data-f="committee">${comOptsA(u.committee)}</select></label></div>
   <label data-secw ${u.role === 'section' ? '' : 'hidden'}>القسم<select data-f="section">${secOpts(u.committee, u.section)}</select></label>`;
@@ -841,10 +841,10 @@ function paintAll() {
   const roleOpts = r => Object.entries(ROLES).filter(([k]) => k !== 'patrol_leader' && (k !== 'president' || me.role === 'president' || r === 'president')).map(([k, v]) => `<option value="${k}" ${k === r ? 'selected' : ''}>${v}</option>`).join('');
   const comOpts = c => `<option value="">بدون لجنة</option>` + COMMITTEES.map(x => `<option value="${x.id}" ${x.id === c ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
   $('#allBox').innerHTML = list.map(u => {
-    const self = u.uid === me.uid, locked = self || (u.role === 'president' && me.role !== 'president'), open = openMem === u.uid;
+    const self = u.uid === me.uid, locked = self || (ADMIN.includes(u.role) && me.role !== 'president'), open = openMem === u.uid;
     return `<li class="mitem ${open ? 'open' : ''}" data-uid="${esc(u.uid)}"><button type="button" class="mh2" data-mem="${esc(u.uid)}" aria-expanded="${open}">
         <span class="nm">${esc(u.name)}</span><span class="badge ${LEAD.includes(u.role) ? 'lead' : ''}">${esc(roleName(u))}</span>${u.committee ? `<span class="badge">${esc(cname(u.committee))}</span>` : ''}${u.patrol ? `<span class="badge">${esc(pname(u.patrol))}</span>` : ''}${u.pointsFor ? `<span class="badge wait">🏆 يسجّل ${esc(cname(u.pointsFor))}</span>` : ''}<span class="chev">⌄</span></button>
-      ${open ? `<div class="medit">${locked ? `<p class="muted">${self ? 'هذا حسابك، تعدّل بياناتك من «حسابي».' : 'ما تقدر تعدّل حساب رئيس النادي.'}</p>` : `
+      ${open ? `<div class="medit">${locked ? `<p class="muted">${self ? 'هذا حسابك، تعدّل بياناتك من «حسابي».' : 'حسابات الرئاسة ما يعدّلها إلا رئيس النادي.'}</p>` : `
         <p class="muted" style="margin:0;font-size:14px">${GENDERS[u.gender || 'm']} · ${[u.college, u.major, u.email].filter(Boolean).map(esc).join(' · ')}</p>
         ${roleEditor(u)}
         <div class="acts"><button class="btn sm" data-save="${esc(u.uid)}">حفظ التعديل</button><button class="btn sm del" data-reject="${esc(u.uid)}">حذف الحساب</button></div>`}</div>` : ''}</li>`;
@@ -924,7 +924,7 @@ function bind() {
   $('#tabUp').onclick = () => tab(true); $('#tabIn').onclick = () => tab(false);
 
   // ===== التسجيل على خطوتين: نوع الانضمام ← البيانات =====
-  const LEAD_SIGNUP = ['vp', 'leader', 'deputy', 'section'];
+  const LEAD_SIGNUP = ['leader', 'deputy', 'section'];
   const KIND_TXT = { member: '🏮 عضو', beneficiary: '🤝 مستفيد', lead: '⭐ منصب إداري' };
   const upF = $('#upForm');
   $('#upRole').innerHTML = LEAD_SIGNUP.map(r => `<option value="${r}">${ROLES[r]}</option>`).join('');
