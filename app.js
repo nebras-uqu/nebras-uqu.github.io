@@ -511,7 +511,7 @@ const ORG = {
   committees: [
     { id: 'pr', head: ['رئيس اللجنة', 'عبدالرحمن العمودي'], sections: [['قسم الإعلام', ''], ['قسم الرعايات والشراكات', 'أثير علي'], ['قسم الخدمة المجتمعية', '']] },
     { id: 'quality', head: ['رئيسة اللجنة', 'شذى'], sections: [['قسم الجودة الأكاديمية والأنشطة اللاصفية', 'حسناء الفهمي'], ['قسم الصحة النفسية والاجتماعية', 'روان الذيابي'], ['قسم المواطنة والانتماء', 'محمد العتيبي']] },
-    { id: 'hr', head: ['رئيسة اللجنة', 'بسمة الزهراني'], sections: [['قسم القبول والتسجيل والعضوية', ''], ['قسم التقارير والشهادات والسجلات الإدارية', ''], ['قسم التطوير والتدريب', 'بيان الهذلي']] },
+    { id: 'hr', head: ['رئيسة اللجنة', 'رغد العويضي'], sections: [['قسم القبول والتسجيل والعضوية', 'بسمة الزهراني'], ['قسم التقارير والشهادات والسجلات الإدارية', ''], ['قسم التطوير والتدريب', 'بيان الهذلي']] },
     { id: 'comp', head: ['رئيس اللجنة', 'أصيل'], sections: [['قسم التخطيط والتنظيم', ''], ['قسم إدارة المشاركة', 'حسناء الفهمي'], ['قسم التنسيق والتجهيز', 'أثير علي'], ['قسم التقييم والتوثيق', '']] },
   ],
 };
@@ -839,7 +839,7 @@ function tkSyncSec(f) {
 async function tkLoad(e) {
   const box = document.getElementById('evTasks'); if (!box) return;
   try { tkCache = { eid: e.id, list: await TK.list(e.id) }; tkPaint(e); }
-  catch (err) { box.innerHTML = '<p class="sub-t">📋 مهام الفعالية</p><p class="muted">تعذّر تحميل المهام.</p>'; console.warn(err); }
+  catch (err) { if (err?.code === 'permission-denied') { box.remove(); return; } box.innerHTML = '<p class="sub-t">📋 مهام الفعالية</p><p class="muted">تعذّر تحميل المهام.</p>'; console.warn(err); }
 }
 const tkEv = () => evView?.list.find(x => x.id === openEv);
 async function tkGenerate(e) {
